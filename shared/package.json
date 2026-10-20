@@ -1,11 +1,10 @@
 {
   "name": "@paofu/shared",
   "version": "0.0.1",
-  "private": true,
   "description": "paofu 跨包共享类型与常量",
   "type": "module",
+  "license": "MIT",
   "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -14,11 +13,27 @@
     }
   },
   "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitai2plipala/paofu.git",
+    "directory": "shared"
+  },
+  "homepage": "https://github.com/nitai2plipala/paofu#readme",
+  "bugs": {
+    "url": "https://github.com/nitai2plipala/paofu/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
     "rimraf": "^5.0.5",

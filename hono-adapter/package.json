@@ -3,6 +3,8 @@
   "version": "0.0.1",
   "description": "paofu 与 Hono 框架的适配层：路由到 HTML 模板渲染",
   "type": "module",
+  "license": "MIT",
+  "keywords": ["hono", "hono-middleware", "ssr", "template", "paofu"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,21 +15,38 @@
     }
   },
   "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitai2plipala/paofu.git",
+    "directory": "hono-adapter"
+  },
+  "homepage": "https://github.com/nitai2plipala/paofu#readme",
+  "bugs": {
+    "url": "https://github.com/nitai2plipala/paofu/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@paofu/core": "workspace:*",
-    "@paofu/shared": "workspace:*"
+    "@paofu/shared": "workspace:^"
   },
   "peerDependencies": {
+    "@paofu/core": "workspace:^",
     "hono": "^4.0.0"
   },
   "devDependencies": {
+    "@paofu/core": "workspace:^",
     "rimraf": "^5.0.5",
     "typescript": "^5.4.0",
     "hono": "^4.0.0"

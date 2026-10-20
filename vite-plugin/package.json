@@ -3,6 +3,8 @@
   "version": "0.0.1",
   "description": "paofu 的可选 Vite 插件：构建时处理 .html 模板，支持 paofurender() 与自动注册目录",
   "type": "module",
+  "license": "MIT",
+  "keywords": ["vite", "vite-plugin", "html", "template", "paofu"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,16 +15,32 @@
     }
   },
   "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitai2plipala/paofu.git",
+    "directory": "vite-plugin"
+  },
+  "homepage": "https://github.com/nitai2plipala/paofu#readme",
+  "bugs": {
+    "url": "https://github.com/nitai2plipala/paofu/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@paofu/core": "workspace:*",
-    "@paofu/shared": "workspace:*"
+    "@paofu/core": "workspace:^",
+    "@paofu/shared": "workspace:^"
   },
   "peerDependencies": {
     "vite": "^5.0.0"

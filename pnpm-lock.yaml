@@ -18,7 +18,7 @@ importers:
   core:
     dependencies:
       '@paofu/shared':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../shared
     devDependencies:
       '@types/node':
@@ -137,13 +137,13 @@ importers:
 
   hono-adapter:
     dependencies:
-      '@paofu/core':
-        specifier: workspace:*
-        version: link:../core
       '@paofu/shared':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../shared
     devDependencies:
+      '@paofu/core':
+        specifier: workspace:^
+        version: link:../core
       hono:
         specifier: ^4.0.0
         version: 4.13.13
@@ -188,10 +188,10 @@ importers:
   vite-plugin:
     dependencies:
       '@paofu/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       '@paofu/shared':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../shared
     devDependencies:
       '@types/node':
