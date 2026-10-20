@@ -7,8 +7,8 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 ## 核心原则
 
 1. **核心库不引用任何 `node:` 内置模块**
-   - `@paofu/core` 主入口里不出现 `node:fs`、`node:path`、`node:process` 等
-   - Node 专用的功能（如文件读取）隔离在 `@paofu/core/node` 子入口
+   - `@paofu2/core` 主入口里不出现 `node:fs`、`node:path`、`node:process` 等
+   - Node 专用的功能（如文件读取）隔离在 `@paofu2/core/node` 子入口
 
 2. **核心库不使用 `new Function` 或 `eval`**
    - Cloudflare Workers / Vercel Edge 默认禁止 `unsafe-eval`
@@ -20,7 +20,7 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 
 4. **运行时产物纯 Web Standards**
    - 构建时预编译后的模板渲染函数 = 几个字符串拼接 + 一个 `__paofu_escape` helper
-   - 不含 `node:` 模块、不含 `new Function`、不依赖 `@paofu/core`
+   - 不含 `node:` 模块、不含 `new Function`、不依赖 `@paofu2/core`
 
 ## 运行时能力矩阵
 
@@ -28,7 +28,7 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 |---|---|---|---|---|---|
 | `render(source, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `renderTemplate(name, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `paofurender(path)` 不开插件 | 需 `import "@paofu/core/node"` | `setFileLoader(Deno.readTextFile)` | `setFileLoader(Bun.file().text())` | ❌（无 fs） | ❌（无 fs） |
+| `paofurender(path)` 不开插件 | 需 `import "@paofu2/core/node"` | `setFileLoader(Deno.readTextFile)` | `setFileLoader(Bun.file().text())` | ❌（无 fs） | ❌（无 fs） |
 | `paofurender(path)` 开 vite-plugin | ✅ 构建时内联 | ✅ | ✅ | ✅ | ✅ |
 | Hono `c.render(name, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -40,9 +40,9 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 // Node 文件读取（仅 Node 可用）
-import "@paofu/core/node";
+import "@paofu2/core/node";
 
-import { paofurender } from "@paofu/core";
+import { paofurender } from "@paofu2/core";
 const tpl = await paofurender("./pages/index.html");
 
 const app = new Hono();
@@ -54,14 +54,14 @@ serve(app);
 
 ```ts
 // vite.config.ts
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 export default defineConfig({
   plugins: [paofuPlugin({ dir: "./pages" })],
 });
 
 // server.ts —— Hono Web Standards 写法，不绑 @hono/node-server
 import { Hono } from "hono";
-import { honoRenderer } from "@paofu/hono-adapter";
+import { honoRenderer } from "@paofu2/hono-adapter";
 import templates from "virtual:paofu/templates";
 
 const app = new Hono();
@@ -74,7 +74,7 @@ export default app; // CF Workers / Bun / Deno 都识别这个导出
 ### Deno
 
 ```ts
-import { paofurender, setFileLoader } from "@paofu/core";
+import { paofurender, setFileLoader } from "@paofu2/core";
 setFileLoader((p: string) => Deno.readTextFile(p));
 
 const tpl = await paofurender("./pages/index.html");
@@ -83,7 +83,7 @@ const tpl = await paofurender("./pages/index.html");
 ### Bun
 
 ```ts
-import { paofurender, setFileLoader } from "@paofu/core";
+import { paofurender, setFileLoader } from "@paofu2/core";
 setFileLoader(async (p: string) => await Bun.file(p).text());
 
 const tpl = await paofurender("./pages/index.html");
@@ -105,8 +105,8 @@ vite-plugin 里允许使用 `node:` 模块与 `process.cwd()`，但只能在构�
 
 发布前自检：
 
-- [ ] `@paofu/core` 主入口 `dist/index.js` 里 grep `node:` 无结果
-- [ ] `@paofu/core` 全部产物 grep `new Function` 无结果
-- [ ] `@paofu/hono-adapter` 产物 grep `node:` 无结果
+- [ ] `@paofu2/core` 主入口 `dist/index.js` 里 grep `node:` 无结果
+- [ ] `@paofu2/core` 全部产物 grep `new Function` 无结果
+- [ ] `@paofu2/hono-adapter` 产物 grep `node:` 无结果
 - [ ] vite-plugin 产出的虚拟模块源码 grep `node:` / `new Function` 无结果
-- [ ] `@paofu/core` 产物不依赖 `process` 全局
+- [ ] `@paofu2/core` 产物不依赖 `process` 全局

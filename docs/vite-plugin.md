@@ -1,15 +1,15 @@
 # Vite 插件使用说明
 
-`@paofu/vite-plugin` 是 paofu 的可选增强。
+`@paofu2/vite-plugin` 是 paofu 的可选增强。
 
-核心库 `@paofu/core` 不依赖 Vite，插件只负责在构建时处理 `.html` 文件。
+核心库 `@paofu2/core` 不依赖 Vite，插件只负责在构建时处理 `.html` 文件。
 
 ## 方案1：paofurender() 调用转换
 
 代码中直接调用：
 
 ```ts
-import { paofurender } from "@paofu/core";
+import { paofurender } from "@paofu2/core";
 
 const tpl = await paofurender("./pages/index.html");
 tpl.render({ title: "首页" });
@@ -19,7 +19,7 @@ tpl.render({ title: "首页" });
 
 ```ts
 import { defineConfig } from "vite";
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 
 export default defineConfig({
   plugins: [paofuPlugin()],
@@ -36,7 +36,7 @@ export default defineConfig({
 
 ```ts
 import { defineConfig } from "vite";
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 
 export default defineConfig({
   plugins: [

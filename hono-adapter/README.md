@@ -1,18 +1,18 @@
-# @paofu/hono-adapter
+# @paofu2/hono-adapter
 
 paofu 模板引擎与 [Hono](https://hono.dev) 的适配层。通过 Hono 官方标准的 `c.setRenderer()` 机制接入，`c.render(name, data)` 类型安全，对 Hono 运行时零侵入。
 
 ## 安装
 
 ```bash
-npm install @paofu/hono-adapter @paofu/core hono
+npm install @paofu2/hono-adapter @paofu2/core hono
 ```
 
 ## 最小用法
 
 ```ts
 import { Hono } from "hono";
-import { honoRenderer } from "@paofu/hono-adapter";
+import { honoRenderer } from "@paofu2/hono-adapter";
 
 const app = new Hono();
 const renderer = honoRenderer();
@@ -34,6 +34,6 @@ app.get("/", (c) => {
 export default app;
 ```
 
-配合 `@paofu/vite-plugin` 在构建期把 `pages/` 目录的 `.html` 模板预编译内联，可在 Cloudflare Workers / Vercel Edge 上零 IO 渲染。
+配合 `@paofu2/vite-plugin` 在构建期把 `pages/` 目录的 `.html` 模板预编译内联，可在 Cloudflare Workers / Vercel Edge 上零 IO 渲染。
 
 完整文档见 [仓库主页](https://github.com/nitai2plipala/paofu)。

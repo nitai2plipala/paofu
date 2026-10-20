@@ -9,7 +9,7 @@
 import type {
   ComponentRegistry,
   RenderContext,
-} from "@paofu/shared";
+} from "@paofu2/shared";
 import { compile } from "./compiler.js";
 import { parse } from "./parser.js";
 import { createRegistry, registerTemplate } from "./registry.js";

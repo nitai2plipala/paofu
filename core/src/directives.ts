@@ -8,8 +8,8 @@
  * 也允许使用者扩展自定义指令。
  */
 
-import type { DirectiveNode, DirectiveType } from "@paofu/shared";
-import { DIRECTIVE_PREFIX } from "@paofu/shared";
+import type { DirectiveNode, DirectiveType } from "@paofu2/shared";
+import { DIRECTIVE_PREFIX } from "@paofu2/shared";
 
 /**
  * 指令解析器接口

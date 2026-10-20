@@ -12,7 +12,7 @@ paofu 是一个高效简洁的模板引擎，路由到渲染对应的 HTML，中
 
 ### 核心原则
 
-- **核心库不引用任何 `node:` 内置模块** — Node 专用功能（如文件读取）隔离在 `@paofu/core/node` 子入口
+- **核心库不引用任何 `node:` 内置模块** — Node 专用功能（如文件读取）隔离在 `@paofu2/core/node` 子入口
 - **核心库不使用 `new Function` 或 `eval`** — CF Workers / Vercel Edge 默认禁止 `unsafe-eval`，用手写表达式解析器替代
 - **Vite 插件是构建时工具，不进入运行时 bundle** — `node:fs` / `process.cwd()` 只在构建时用
 - **运行时产物纯 Web Standards** — 构建后模板渲染函数 = 字符串拼接 + 一个 `escape` helper
@@ -28,20 +28,20 @@ paofu 是一个高效简洁的模板引擎，路由到渲染对应的 HTML，中
 
 ```
 paofu/
-├── core/                              # @paofu/core 核心库（跨平台、不依赖 Vite）
+├── core/                              # @paofu2/core 核心库（跨平台、不依赖 Vite）
 │   └── src/
 │       ├── index.ts                   # 主入口
 │       ├── parser.ts                  # HTML 注释 → AST
 │       ├── compiler.ts                # AST → 渲染函数
 │       ├── expression.ts              # 手写表达式解析器（不用 new Function）
 │       ├── loader.ts                  # paofurender / render / renderTemplate
-│       ├── node.ts                    # @paofu/core/node 子入口（Node fs 加载器）
+│       ├── node.ts                    # @paofu2/core/node 子入口（Node fs 加载器）
 │       ├── registry.ts                # 组件注册表
 │       ├── runtime.ts                 # createRenderer
 │       └── directives.ts              # 内置指令注册表
-├── vite-plugin/                       # @paofu/vite-plugin 可选 Vite 插件（构建时）
-├── hono-adapter/                      # @paofu/hono-adapter Hono 适配层
-├── shared/                            # @paofu/shared 跨包共享类型与常量
+├── vite-plugin/                       # @paofu2/vite-plugin 可选 Vite 插件（构建时）
+├── hono-adapter/                      # @paofu2/hono-adapter Hono 适配层
+├── shared/                            # @paofu2/shared 跨包共享类型与常量
 ├── examples/
 │   ├── basic/                         # Node 最简示例
 │   ├── vite-function/                 # 方案1：paofurender()
@@ -62,7 +62,7 @@ paofu/
 ### 最简示例（任何运行时通用）
 
 ```ts
-import { render } from "@paofu/core";
+import { render } from "@paofu2/core";
 
 const html = render("<h1><!-- @text title --></h1>", { title: "首页" });
 // => <h1>首页</h1>
@@ -72,7 +72,7 @@ const html = render("<h1><!-- @text title --></h1>", { title: "首页" });
 
 ```ts
 import { Hono } from "hono";
-import { honoRenderer } from "@paofu/hono-adapter";
+import { honoRenderer } from "@paofu2/hono-adapter";
 
 const app = new Hono();
 const renderer = honoRenderer();
@@ -91,11 +91,11 @@ export default app;
 
 ```ts
 // vite.config.ts
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 export default defineConfig({ plugins: [paofuPlugin()] });
 
 // server.ts
-import { paofurender } from "@paofu/core";
+import { paofurender } from "@paofu2/core";
 const tpl = await paofurender("./pages/index.html");
 tpl.render({ title: "首页" });
 ```
@@ -105,8 +105,8 @@ tpl.render({ title: "首页" });
 不开启 vite-plugin 直接跑 Node 时，需副作用导入 Node 加载器：
 
 ```ts
-import "@paofu/core/node"; // 注入 Node fs 加载器，仅 Node 可用
-import { paofurender } from "@paofu/core";
+import "@paofu2/core/node"; // 注入 Node fs 加载器，仅 Node 可用
+import { paofurender } from "@paofu2/core";
 const tpl = await paofurender("./pages/index.html");
 ```
 
@@ -116,7 +116,7 @@ Deno / Bun 用 `setFileLoader()` 注入对应平台的读文件函数。详见 [
 
 ```ts
 // vite.config.ts
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 export default defineConfig({
   plugins: [paofuPlugin({ dir: "./pages" })],
 });

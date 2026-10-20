@@ -5,6 +5,12 @@
 全方位配合html 利用注释元素 <!-- xxxx -->
 这样浏览器可以直接打开 并不会破坏整个ui显示
 
+# 正式发布（顺序：shared → core → hono-adapter → vite-plugin，依赖先行）
+cd shared    ; pnpm publish --access public
+cd ../core   ; pnpm publish --access public
+cd ../hono-adapter ; pnpm publish --access public
+cd ../vite-plugin  ; pnpm publish --access public
+
 vite构建插件
 
 .html  组件后缀名  

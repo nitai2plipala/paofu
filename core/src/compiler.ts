@@ -27,7 +27,7 @@ import type {
   RenderContext,
   TemplateAST,
   TemplateASTNode,
-} from "@paofu/shared";
+} from "@paofu2/shared";
 import { escapeHtml } from "./utils.js";
 import { compileExpression } from "./expression.js";
 

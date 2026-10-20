@@ -1,4 +1,4 @@
-# @paofu/core
+# @paofu2/core
 
 基于 HTML 注释指令的跨平台后端渲染模板引擎。模板就是合法 HTML，浏览器可直接打开预览；渲染内核只依赖 Web Standards，可直接运行在 Cloudflare Workers / Vercel Edge / Deno / Bun / Node.js（与 [Hono](https://hono.dev) 的跨平台能力完全对标）。
 
@@ -6,20 +6,20 @@
 
 - **合法 HTML 模板**：指令以注释书写（`<!-- @text title -->`），不破坏浏览器预览
 - **CSP 安全**：不使用 `new Function` / `eval`，表达式由手写解析器求值
-- **跨平台**：核心零 `node:` 依赖，Node 文件加载器隔离在 `@paofu/core/node` 子入口
+- **跨平台**：核心零 `node:` 依赖，Node 文件加载器隔离在 `@paofu2/core/node` 子入口
 - **指令集**：`@text` / `@raw` / `@if` / `@else-if` / `@else` / `@for` / `@component` / `@slot`
 - **自动转义**：`@text` 默认 HTML 转义防 XSS
 
 ## 安装
 
 ```bash
-npm install @paofu/core
+npm install @paofu2/core
 ```
 
 ## 最小用法
 
 ```ts
-import { render } from "@paofu/core";
+import { render } from "@paofu2/core";
 
 const html = render(
   "<h1><!-- @text title --></h1><!-- @if user --><p><!-- @text user.name --></p><!-- @end -->",
@@ -31,7 +31,7 @@ const html = render(
 ## 按名渲染
 
 ```ts
-import { register, renderTemplate } from "@paofu/core";
+import { register, renderTemplate } from "@paofu2/core";
 
 register("greet", "<p>你好，<!-- @text name --></p>");
 renderTemplate("greet", { name: "张三" });
@@ -40,14 +40,14 @@ renderTemplate("greet", { name: "张三" });
 ## 按路径加载（Node）
 
 ```ts
-import { paofurender } from "@paofu/core";
-import "@paofu/core/node"; // 注入 Node 文件加载器（核心默认不读盘，Edge 安全）
+import { paofurender } from "@paofu2/core";
+import "@paofu2/core/node"; // 注入 Node 文件加载器（核心默认不读盘，Edge 安全）
 
 const tpl = await paofurender("./pages/index.html");
 tpl.render({ title: "首页" });
 ```
 
-> Cloudflare Workers / Vercel Edge 等无文件系统运行时请勿调用 `paofurender(path)`，改用 `@paofu/vite-plugin` 在构建期内联模板。
+> Cloudflare Workers / Vercel Edge 等无文件系统运行时请勿调用 `paofurender(path)`，改用 `@paofu2/vite-plugin` 在构建期内联模板。
 
 ## 列表与分支
 

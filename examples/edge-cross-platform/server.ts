@@ -15,7 +15,7 @@
  */
 
 import { Hono } from "hono";
-import { honoRenderer } from "@paofu/hono-adapter";
+import { honoRenderer } from "@paofu2/hono-adapter";
 // 方案2：从虚拟模块按名渲染（构建时预编译，运行时零 IO）
 import templates from "virtual:paofu/templates";
 

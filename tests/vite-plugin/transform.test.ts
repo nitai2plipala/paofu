@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { transformHtmlToModule } from "@paofu/vite-plugin";
+import { transformHtmlToModule } from "@paofu2/vite-plugin";
 
 test("transformHtmlToModule：导出 source 与 render", () => {
   const source = "<h1><!-- @text title --></h1>";

@@ -8,8 +8,8 @@
     "start": "tsx server.ts"
   },
   "dependencies": {
-    "@paofu/core": "workspace:*",
-    "@paofu/hono-adapter": "workspace:*",
+    "@paofu2/core": "workspace:*",
+    "@paofu2/hono-adapter": "workspace:*",
     "hono": "^4.0.0",
     "@hono/node-server": "^1.0.0"
   },

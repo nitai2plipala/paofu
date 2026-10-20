@@ -1,12 +1,12 @@
 /**
- * @paofu/core
+ * @paofu2/core
  *
  * paofu 核心库入口
  *
  * 跨平台（Node.js / Deno / Bun / Edge Runtime）后端渲染模板引擎。
  * 所有模板语法以 HTML 注释形式书写，浏览器直接打开 HTML 不破坏 UI。
  *
- * 核心库不依赖 Vite，Vite 插件作为可选增强（见 @paofu/vite-plugin）。
+ * 核心库不依赖 Vite，Vite 插件作为可选增强（见 @paofu2/vite-plugin）。
  */
 
 // 核心渲染 API

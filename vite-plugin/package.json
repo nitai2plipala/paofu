@@ -1,5 +1,5 @@
 {
-  "name": "@paofu/vite-plugin",
+  "name": "@paofu2/vite-plugin",
   "version": "0.0.1",
   "description": "paofu 的可选 Vite 插件：构建时处理 .html 模板，支持 paofurender() 与自动注册目录",
   "type": "module",
@@ -39,8 +39,8 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@paofu/core": "workspace:^",
-    "@paofu/shared": "workspace:^"
+    "@paofu2/core": "workspace:^",
+    "@paofu2/shared": "workspace:^"
   },
   "peerDependencies": {
     "vite": "^5.0.0"

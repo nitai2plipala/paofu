@@ -25,7 +25,7 @@
  * 而不是把逻辑塞进模板表达式。
  */
 
-import type { RenderContext } from "@paofu/shared";
+import type { RenderContext } from "@paofu2/shared";
 
 /**
  * 一个已编译的表达式求值器

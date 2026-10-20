@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
-import { paofurender } from "@paofu/core";
+import { paofurender } from "@paofu2/core";
 // 在 Node 上跑且不依赖 vite-plugin 构建时，
 // 必须显式注入 Node 文件加载器（副作用导入即可）
 // Cloudflare Workers / Vercel Edge 等无文件系统运行时应删除下面这行，
 // 改为统一走 vite-plugin 构建时内联（见 vite.config.ts）
-import "@paofu/core/node";
+import "@paofu2/core/node";
 
 const app = new Hono();
 

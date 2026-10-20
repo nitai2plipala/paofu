@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { render } from "@paofu/core";
+import { render } from "@paofu2/core";
 
 test("text 插值：基础渲染", () => {
   const html = render("<h1><!-- @text title --></h1>", { title: "首页" });

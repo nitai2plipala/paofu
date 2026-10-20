@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compileExpression } from "@paofu/core";
-import type { RenderContext } from "@paofu/shared";
+import { compileExpression } from "@paofu2/core";
+import type { RenderContext } from "@paofu2/shared";
 
 function evalExpr(expr: string, data: Record<string, unknown>): unknown {
   const evaluator = compileExpression(expr);

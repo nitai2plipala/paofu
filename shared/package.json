@@ -1,9 +1,10 @@
 {
-  "name": "@paofu/shared",
+  "name": "@paofu2/shared",
   "version": "0.0.1",
   "description": "paofu 跨包共享类型与常量",
   "type": "module",
   "license": "MIT",
+  "module": "./dist/index.js",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

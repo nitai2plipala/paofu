@@ -45,8 +45,8 @@ test("运行时产物实际代码不含 node: 内置模块 import", () => {
   }
   for (const f of files) {
     const code = stripComments(readFileSync(f, "utf-8"));
-    // @paofu/core 主入口与 hono-adapter 不应 import 任何 node: 模块
-    // 例外：@paofu/core/dist/node.js 允许 node:fs/promises
+    // @paofu2/core 主入口与 hono-adapter 不应 import 任何 node: 模块
+    // 例外：@paofu2/core/dist/node.js 允许 node:fs/promises
     if (f.endsWith("node.js")) continue;
     assert.ok(
       !/from\s+["']node:/.test(code) && !/import\s*\(["']node:/.test(code),

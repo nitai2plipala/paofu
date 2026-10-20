@@ -1,5 +1,5 @@
 /**
- * @paofu/vite-plugin
+ * @paofu2/vite-plugin
  *
  * paofu 的可选 Vite 插件。
  *
@@ -7,7 +7,7 @@
  *
  * 方案1 — 专用函数 paofurender()：
  * ```ts
- * import { paofurender } from "@paofu/core";
+ * import { paofurender } from "@paofu2/core";
  * const tpl = await paofurender("./pages/index.html");
  * tpl.render({ title: "首页" });
  * ```

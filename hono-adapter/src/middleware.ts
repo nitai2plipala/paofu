@@ -6,7 +6,7 @@
  */
 
 import type { MiddlewareHandler } from "hono";
-import { render } from "@paofu/core";
+import { render } from "@paofu2/core";
 
 /**
  * 直接渲染 HTML 字符串并返回响应的中间件工厂

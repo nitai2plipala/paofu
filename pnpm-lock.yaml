@@ -17,7 +17,7 @@ importers:
 
   core:
     dependencies:
-      '@paofu/shared':
+      '@paofu2/shared':
         specifier: workspace:^
         version: link:../shared
     devDependencies:
@@ -36,10 +36,10 @@ importers:
       '@hono/node-server':
         specifier: ^1.0.0
         version: 1.19.17(hono@4.13.13)
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../../core
-      '@paofu/hono-adapter':
+      '@paofu2/hono-adapter':
         specifier: workspace:*
         version: link:../../hono-adapter
       hono:
@@ -52,13 +52,13 @@ importers:
 
   examples/edge-cross-platform:
     dependencies:
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../../core
-      '@paofu/hono-adapter':
+      '@paofu2/hono-adapter':
         specifier: workspace:*
         version: link:../../hono-adapter
-      '@paofu/vite-plugin':
+      '@paofu2/vite-plugin':
         specifier: workspace:*
         version: link:../../vite-plugin
       hono:
@@ -71,11 +71,11 @@ importers:
 
   examples/standalone-no-framework:
     dependencies:
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../../core
     devDependencies:
-      '@paofu/vite-plugin':
+      '@paofu2/vite-plugin':
         specifier: workspace:*
         version: link:../../vite-plugin
       tsx:
@@ -90,13 +90,13 @@ importers:
       '@hono/node-server':
         specifier: ^1.0.0
         version: 1.19.17(hono@4.13.13)
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../../core
-      '@paofu/hono-adapter':
+      '@paofu2/hono-adapter':
         specifier: workspace:*
         version: link:../../hono-adapter
-      '@paofu/vite-plugin':
+      '@paofu2/vite-plugin':
         specifier: workspace:*
         version: link:../../vite-plugin
       hono:
@@ -115,13 +115,13 @@ importers:
       '@hono/node-server':
         specifier: ^1.0.0
         version: 1.19.17(hono@4.13.13)
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../../core
-      '@paofu/hono-adapter':
+      '@paofu2/hono-adapter':
         specifier: workspace:*
         version: link:../../hono-adapter
-      '@paofu/vite-plugin':
+      '@paofu2/vite-plugin':
         specifier: workspace:*
         version: link:../../vite-plugin
       hono:
@@ -137,11 +137,11 @@ importers:
 
   hono-adapter:
     dependencies:
-      '@paofu/shared':
+      '@paofu2/shared':
         specifier: workspace:^
         version: link:../shared
     devDependencies:
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:^
         version: link:../core
       hono:
@@ -165,16 +165,16 @@ importers:
 
   tests:
     dependencies:
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:*
         version: link:../core
-      '@paofu/hono-adapter':
+      '@paofu2/hono-adapter':
         specifier: workspace:*
         version: link:../hono-adapter
-      '@paofu/shared':
+      '@paofu2/shared':
         specifier: workspace:*
         version: link:../shared
-      '@paofu/vite-plugin':
+      '@paofu2/vite-plugin':
         specifier: workspace:*
         version: link:../vite-plugin
     devDependencies:
@@ -187,10 +187,10 @@ importers:
 
   vite-plugin:
     dependencies:
-      '@paofu/core':
+      '@paofu2/core':
         specifier: workspace:^
         version: link:../core
-      '@paofu/shared':
+      '@paofu2/shared':
         specifier: workspace:^
         version: link:../shared
     devDependencies:

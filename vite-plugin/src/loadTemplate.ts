@@ -6,7 +6,7 @@
  *
  * 转换前：
  * ```ts
- * import { paofurender } from "@paofu/core";
+ * import { paofurender } from "@paofu2/core";
  * const tpl = await paofurender("./pages/index.html");
  * ```
  *
@@ -26,7 +26,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import {
   LOAD_TEMPLATE_VIRTUAL_PREFIX,
-} from "@paofu/shared";
+} from "@paofu2/shared";
 
 /**
  * paofurender 调用识别正则
@@ -45,7 +45,7 @@ const PAOFURENDER_RE =
  * 判断文件 id 是否应当被 transform 扫描
  *
  * 跳过：
- *  - node_modules 内的文件（包括 @paofu/core 自身）
+ *  - node_modules 内的文件（包括 @paofu2/core 自身）
  *  - 虚拟模块
  *  - dist 产物
  */

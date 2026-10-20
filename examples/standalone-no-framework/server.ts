@@ -1,9 +1,9 @@
 /**
  * paofu 独立使用示例 —— 无 Hono、无任何路由框架
  *
- * 证明：@paofu/core 是零框架依赖的纯渲染库，
+ * 证明：@paofu2/core 是零框架依赖的纯渲染库，
  * 契约就是「模板 HTML 字符串 + data → HTML 字符串」。
- * Hono 只是一个可选适配层（@paofu/hono-adapter），不是前置条件。
+ * Hono 只是一个可选适配层（@paofu2/hono-adapter），不是前置条件。
  *
  * 本示例用 Node 原生 http 模块当路由，
  * 演示 core 的 4 种 API 用法：
@@ -25,13 +25,13 @@ import {
   renderTemplate, // 用法2：按名渲染
   paofurender, // 用法3：按路径加载模板
   createRenderer, // 用法4：创建隔离作用域的渲染器
-} from "@paofu/core";
+} from "@paofu2/core";
 
 // dev 模式（tsx 直跑，不构建）下 paofurender 需要 Node 文件加载器：
 // 这行副作用导入把 node:fs/promises 实现注入 core。
 // 走 vite build 后，paofurender 调用会被插件替换成内联虚拟模块，
 // 运行时零读盘，这行变成无害冗余（Node 上可保留；部署 Edge 时请删除）。
-import "@paofu/core/node";
+import "@paofu2/core/node";
 
 // ------------------------------------------------------------------
 // 用法2：全局注册表

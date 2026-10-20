@@ -1,4 +1,4 @@
-# @paofu/vite-plugin
+# @paofu2/vite-plugin
 
 paofu 的 Vite 插件：构建时把 `.html` 模板预编译成纯字符串拼接的渲染函数，运行时零 parse / 零编译、零文件 IO，产物不含 `node:fs` 与 `new Function`，可直接部署到 Cloudflare Workers / Vercel Edge 等边缘运行时。
 
@@ -7,7 +7,7 @@ paofu 的 Vite 插件：构建时把 `.html` 模板预编译成纯字符串拼�
 ## 安装
 
 ```bash
-npm install -D @paofu/vite-plugin
+npm install -D @paofu2/vite-plugin
 ```
 
 ## 方案1：`paofurender()` 调用转换
@@ -17,7 +17,7 @@ npm install -D @paofu/vite-plugin
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import paofuPlugin from "@paofu/vite-plugin";
+import paofuPlugin from "@paofu2/vite-plugin";
 
 export default defineConfig({
   plugins: [paofuPlugin()], // 方案1 默认开启
@@ -27,8 +27,8 @@ export default defineConfig({
 
 ```ts
 // server.ts
-import { paofurender } from "@paofu/core";
-import "@paofu/core/node"; // dev 读盘用；构建后为冗余，部署 Edge 时删除
+import { paofurender } from "@paofu2/core";
+import "@paofu2/core/node"; // dev 读盘用；构建后为冗余，部署 Edge 时删除
 
 const tpl = await paofurender("./pages/index.html");
 // dev  → 读磁盘

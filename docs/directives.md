@@ -65,7 +65,7 @@ paofu 的所有模板语法以 HTML 注释 `<!-- ... -->` 形式书写。
 ## 自定义指令
 
 ```ts
-import { registerDirective } from "@paofu/core";
+import { registerDirective } from "@paofu2/core";
 
 registerDirective({
   type: "text",

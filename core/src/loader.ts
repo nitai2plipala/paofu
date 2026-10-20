@@ -21,7 +21,7 @@
 import type {
   ComponentRegistry,
   RenderContext,
-} from "@paofu/shared";
+} from "@paofu2/shared";
 import { compile } from "./compiler.js";
 import { parse } from "./parser.js";
 import {
@@ -95,7 +95,7 @@ export function renderTemplate(
  *
  * 使用者写：
  * ```ts
- * import { paofurender } from "@paofu/core";
+ * import { paofurender } from "@paofu2/core";
  * const index = await paofurender("./pages/index.html");
  * const html = index.render({ title: "首页" });
  * ```
@@ -110,7 +110,7 @@ export function renderTemplate(
  * 2. 不开启 vite-plugin（Node / Deno / Bun 等有文件系统的运行时）：
  *    底层调用通过 `setFileLoader()` 注入的文件读取函数。
  *    默认实现不引用任何 `node:fs`，避免 Edge bundler 误扫到 Node 内置模块；
- *    使用者需要显式从 `@paofu/core/node` 导入 Node 加载器，或自己注入。
+ *    使用者需要显式从 `@paofu2/core/node` 导入 Node 加载器，或自己注入。
  *
  *    Cloudflare Workers / Vercel Edge 等无文件系统运行时，
  *    不应在不开启 vite-plugin 的情况下调用 `paofurender(path)`，
@@ -137,7 +137,7 @@ export async function paofurender(
  * 文件加载器类型
  *
  * 由各平台 / 运行时各自注入实现：
- *  - Node: `@paofu/core/node` 子入口提供基于 `node:fs/promises` 的实现
+ *  - Node: `@paofu2/core/node` 子入口提供基于 `node:fs/promises` 的实现
  *  - Deno: 使用者用 `Deno.readTextFile` 注入
  *  - Bun: 使用者用 `Bun.file(path).text()` 注入
  *  - Edge Runtime: 不应使用文件加载器，走 vite-plugin 构建时内联
@@ -157,7 +157,7 @@ let readFileImpl: FileLoader = unconfiguredLoader;
  *
  * 明确抛错，提示使用者三选一：
  *  1. 开启 vite-plugin，让构建时把模板内联
- *  2. 从 `@paofu/core/node` 导入 Node 加载器
+ *  2. 从 `@paofu2/core/node` 导入 Node 加载器
  *  3. 自己实现一个 FileLoader 注入
  *
  * 关键：这里**不**写 `import("node:fs/promises")`，
@@ -169,8 +169,8 @@ function unconfiguredLoader(path: string): Promise<string> {
     new Error(
       `[paofu] no file loader configured for path "${path}".\n` +
         "Choose one:\n" +
-        "  1. Enable @paofu/vite-plugin so templates are inlined at build time (recommended for Edge Runtime).\n" +
-        "  2. Import the Node loader: `import { setNodeFileLoader } from \"@paofu/core/node\"`.\n" +
+        "  1. Enable @paofu2/vite-plugin so templates are inlined at build time (recommended for Edge Runtime).\n" +
+        "  2. Import the Node loader: `import { setNodeFileLoader } from \"@paofu2/core/node\"`.\n" +
         "  3. Provide your own loader via `setFileLoader(loader)`.",
     ),
   );
@@ -180,7 +180,7 @@ function unconfiguredLoader(path: string): Promise<string> {
  * 注入自定义文件读取实现
  *
  * 用于 Deno / Bun / 自定义运行时。
- * Node 使用者可以直接 `import "@paofu/core/node"` 自动注入 Node 实现。
+ * Node 使用者可以直接 `import "@paofu2/core/node"` 自动注入 Node 实现。
  */
 export function setFileLoader(loader: FileLoader): void {
   readFileImpl = loader;

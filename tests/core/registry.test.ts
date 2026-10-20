@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { render, register, renderTemplate } from "@paofu/core";
+import { render, register, renderTemplate } from "@paofu2/core";
 
 test("register + renderTemplate：按名渲染已注册模板", () => {
   register("greet", "<p>你好，<!-- @text name --></p>");

@@ -1,13 +1,13 @@
 # API 参考
 
-## @paofu/core
+## @paofu2/core
 
 ### render(source, data)
 
 直接渲染一段 HTML 字符串。
 
 ```ts
-import { render } from "@paofu/core";
+import { render } from "@paofu2/core";
 
 render("<h1><!-- @text title --></h1>", { title: "首页" });
 // => "<h1>首页</h1>"
@@ -26,18 +26,18 @@ render("<h1><!-- @text title --></h1>", { title: "首页" });
 异步加载模板文件，返回 `{ render }` 对象。
 
 ```ts
-import { paofurender } from "@paofu/core";
+import { paofurender } from "@paofu2/core";
 const tpl = await paofurender("./pages/index.html");
 tpl.render({ title: "首页" });
 ```
 
 **两种运行环境**：
 
-1. **开启 `@paofu/vite-plugin`（推荐，Edge Runtime 必须走这条）**：构建阶段该调用会被插件识别并转换为对 `virtual:paofu/template/xxx.html` 虚拟模块的 import，运行时拿到的是已经内联好源 HTML 的模板对象，**完全不读磁盘**。Cloudflare Workers / Vercel Edge / Deno Deploy 等无文件系统运行时只需走这条路径。
+1. **开启 `@paofu2/vite-plugin`（推荐，Edge Runtime 必须走这条）**：构建阶段该调用会被插件识别并转换为对 `virtual:paofu/template/xxx.html` 虚拟模块的 import，运行时拿到的是已经内联好源 HTML 的模板对象，**完全不读磁盘**。Cloudflare Workers / Vercel Edge / Deno Deploy 等无文件系统运行时只需走这条路径。
 
 2. **不开启 vite-plugin（Node / Deno / Bun 等有文件系统的运行时）**：底层调用通过 `setFileLoader()` 注入的文件加载器。核心库**不默认引用 `node:fs`**，避免 Edge bundler 静态扫到 Node 内置模块导致构建失败。
 
-   - Node：`import "@paofu/core/node"`（副作用导入即注入 Node 加载器）
+   - Node：`import "@paofu2/core/node"`（副作用导入即注入 Node 加载器）
    - Deno：`setFileLoader((p) => Deno.readTextFile(p))`
    - Bun：`setFileLoader(async (p) => await Bun.file(p).text())`
 
@@ -57,16 +57,16 @@ r.renderTemplate("index", { ... });
 
 创建独立的组件注册表。
 
-### @paofu/core/node（Node 专用子入口）
+### @paofu2/core/node（Node 专用子入口）
 
 ```ts
-import "@paofu/core/node"; // 副作用导入即注入 Node 加载器
+import "@paofu2/core/node"; // 副作用导入即注入 Node 加载器
 ```
 
 或显式调用：
 
 ```ts
-import { setNodeFileLoader } from "@paofu/core/node";
+import { setNodeFileLoader } from "@paofu2/core/node";
 setNodeFileLoader();
 ```
 
@@ -80,7 +80,7 @@ setNodeFileLoader();
 
 高级用法：单独使用解析器与编译器。
 
-## @paofu/vite-plugin
+## @paofu2/vite-plugin
 
 ### default export: paofuPlugin(options)
 
@@ -99,7 +99,7 @@ paofuPlugin({ dir: "./pages" })
 | `transformLoadTemplate` | `boolean` | 是否启用方案1，默认 `true` |
 | `resolveName` | `(filePath, dir) => string` | 自定义模板名解析 |
 
-## @paofu/hono-adapter
+## @paofu2/hono-adapter
 
 ### honoRenderer()
 

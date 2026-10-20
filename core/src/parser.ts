@@ -18,8 +18,8 @@ import type {
   DirectiveNode,
   TemplateAST,
   TemplateASTNode,
-} from "@paofu/shared";
-import { DIRECTIVE_PREFIX } from "@paofu/shared";
+} from "@paofu2/shared";
+import { DIRECTIVE_PREFIX } from "@paofu2/shared";
 import { findDirectiveParser } from "./directives.js";
 
 /**

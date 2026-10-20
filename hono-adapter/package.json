@@ -1,5 +1,5 @@
 {
-  "name": "@paofu/hono-adapter",
+  "name": "@paofu2/hono-adapter",
   "version": "0.0.1",
   "description": "paofu 与 Hono 框架的适配层：路由到 HTML 模板渲染",
   "type": "module",
@@ -39,14 +39,14 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@paofu/shared": "workspace:^"
+    "@paofu2/shared": "workspace:^"
   },
   "peerDependencies": {
-    "@paofu/core": "workspace:^",
+    "@paofu2/core": "workspace:^",
     "hono": "^4.0.0"
   },
   "devDependencies": {
-    "@paofu/core": "workspace:^",
+    "@paofu2/core": "workspace:^",
     "rimraf": "^5.0.5",
     "typescript": "^5.4.0",
     "hono": "^4.0.0"

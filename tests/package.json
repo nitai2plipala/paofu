@@ -1,5 +1,5 @@
 {
-  "name": "@paofu/tests",
+  "name": "@paofu2/tests",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,10 +10,10 @@
     "test:e2e": "node --test --import tsx \"e2e/**/*.test.ts\""
   },
   "dependencies": {
-    "@paofu/core": "workspace:*",
-    "@paofu/vite-plugin": "workspace:*",
-    "@paofu/hono-adapter": "workspace:*",
-    "@paofu/shared": "workspace:*"
+    "@paofu2/core": "workspace:*",
+    "@paofu2/vite-plugin": "workspace:*",
+    "@paofu2/hono-adapter": "workspace:*",
+    "@paofu2/shared": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.0.0",

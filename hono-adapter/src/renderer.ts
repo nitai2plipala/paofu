@@ -16,9 +16,9 @@
  */
 
 import type { MiddlewareHandler } from "hono";
-import type { ComponentRegistry } from "@paofu/shared";
-import { createRenderer } from "@paofu/core";
-import type { Renderer } from "@paofu/core";
+import type { ComponentRegistry } from "@paofu2/shared";
+import { createRenderer } from "@paofu2/core";
+import type { Renderer } from "@paofu2/core";
 
 /**
  * 扩展 Hono 的 ContextRenderer 类型
@@ -57,7 +57,7 @@ export interface HonoRenderer {
  * 使用方式：
  * ```ts
  * import { Hono } from "hono";
- * import { honoRenderer } from "@paofu/hono-adapter";
+ * import { honoRenderer } from "@paofu2/hono-adapter";
  *
  * const app = new Hono();
  * const renderer = honoRenderer();
@@ -94,4 +94,4 @@ export {
   createRegistry,
   registerTemplate,
   render,
-} from "@paofu/core";
+} from "@paofu2/core";

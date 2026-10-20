@@ -3,13 +3,13 @@
 ## 安装
 
 ```bash
-pnpm add @paofu/core @paofu/hono-adapter hono
+pnpm add @paofu2/core @paofu2/hono-adapter hono
 ```
 
 可选启用 Vite 插件：
 
 ```bash
-pnpm add -D @paofu/vite-plugin vite
+pnpm add -D @paofu2/vite-plugin vite
 ```
 
 ## 最简示例（不使用 Vite 插件）
@@ -17,7 +17,7 @@ pnpm add -D @paofu/vite-plugin vite
 ```ts
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
-import { honoRenderer } from "@paofu/hono-adapter";
+import { honoRenderer } from "@paofu2/hono-adapter";
 import { readFileSync } from "node:fs";
 
 const app = new Hono();

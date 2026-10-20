@@ -1,5 +1,5 @@
 /**
- * @paofu/core/node
+ * @paofu2/core/node
  *
  * Node.js 专用文件加载器子入口。
  *
@@ -11,15 +11,15 @@
  * 使用方式：
  * ```ts
  * // 在应用启动时导入一次，自动注入 Node 文件加载器
- * import "@paofu/core/node";
+ * import "@paofu2/core/node";
  *
- * import { paofurender } from "@paofu/core";
+ * import { paofurender } from "@paofu2/core";
  * const tpl = await paofurender("./pages/index.html");
  * ```
  *
  * 也可以显式调用：
  * ```ts
- * import { setNodeFileLoader } from "@paofu/core/node";
+ * import { setNodeFileLoader } from "@paofu2/core/node";
  * setNodeFileLoader();
  * ```
  */
@@ -50,5 +50,5 @@ export function setNodeFileLoader(): void {
   setFileLoader(nodeFileLoader);
 }
 
-// 副作用导入即注入，方便使用者 `import "@paofu/core/node"` 一行搞定
+// 副作用导入即注入，方便使用者 `import "@paofu2/core/node"` 一行搞定
 setNodeFileLoader();

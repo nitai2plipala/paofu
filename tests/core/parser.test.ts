@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parse } from "@paofu/core";
+import { parse } from "@paofu2/core";
 
 test("parse：识别 text 指令", () => {
   const ast = parse("<h1><!-- @text title --></h1>");
