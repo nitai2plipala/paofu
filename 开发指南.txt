@@ -1,0 +1,89 @@
+与hono配合的后端渲染的跨平台模块 
+路由到渲染对应的html 中间 一个高效简洁的库, 来实现
+复杂的高端玩法 比如组件嵌套 数据绑定  模版语法函数 自定义标签类似的东西
+
+全方位配合html 利用注释元素 <!-- xxxx -->
+这样浏览器可以直接打开 并不会破坏整个ui显示
+
+vite构建插件
+
+.html  组件后缀名  
+
+核心模块
+
+把 Vite 插件设计成可选功能，由使用者决定是否启用。不开启插件，核心库照常使用；开启插件，使用者就能直接导入 .html 文件。
+插件在构建时处理 HTML，库在运行时渲染 HTML，两者分离。
+
+
+## 1. 使用专用函数加载模板
+
+使用者不直接 `import` HTML，而是调用你的库提供的 API：
+
+```
+import { loadTemplate } from "your-lib";
+
+const template = loadTemplate("./pages/index.html");
+```
+
+Vite 配置：
+```
+import { defineConfig } from "vite";
+import yourPlugin from "your-lib/vite";
+
+export default defineConfig({
+  plugins: [yourPlugin()],
+});
+```
+
+这里：
+
+- `your-lib` 提供函数声明和类型。
+- `your-lib/vite` 提供构建插件。
+- 插件在构建阶段识别 `loadTemplate()`，将其转换为实际模板内容。
+
+注意： 这种方案需要插件可靠地识别和转换函数调用，不能只实现一个普通的 `loadTemplate()` 函数。Vite 插件在构建阶段识别 `loadTemplate()`，把文件转换成模板内容。
+优点： API 由你设计，可以控制加载行为。
+缺点： 插件需要实现编译转换，不能只靠普通函数在运行时读取文件。
+
+
+## 2. 使用配置自动注册模板
+
+使用者只需在配置中指定模板目录：
+
+```
+import { defineConfig } from "vite";
+import templatePlugin from "your-lib/vite";
+
+export default defineConfig({
+  plugins: [
+    templatePlugin({
+      dir: "./pages",
+    }),
+  ],
+});
+```
+
+插件自动发现并生成模板映射，使用者之后可以这样调用：
+
+```
+const html = await templates.render("index", {
+  title: "首页",
+});
+```
+
+Vite 配置负责扫描 `pages` 目录，并在构建阶段生成模板映射。运行时的 `templates` 使用这份映射，不读取磁盘。
+
+使用者不必逐个导入 HTML 文件。
+
+## 我的建议
+
+| 方案     | 适用场景         |
+| ------ | ------------ |
+| 专用函数   | 希望 API 直观    |
+| 自动注册目录 | 模板较多，希望统一管理  |
+
+我的建议： 如果你希望使用者写起来简单，方案 2 更自然；如果你希望使用者能够在代码中明确指定模板路径，方案 1 更灵活。
+
+两种方式都可以让 Vite 插件保持可选，也不会让核心库直接依赖 Vite。
+
+库定位是跨 Node.js、Deno、Bun 和各种 Edge Runtime。核心库本身仍然只需要接收 HTML 字符串，不强制使用 Vite。

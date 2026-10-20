@@ -1,0 +1,36 @@
+# ---- 依赖 ----
+node_modules/
+.pnpm-store/
+
+# ---- 构建产物 ----
+# 各包（core / shared / hono-adapter / vite-plugin）与各示例的 tsc / vite 输出
+dist/
+*.tsbuildinfo
+
+# ---- pnpm ----
+.pnpm-debug.log*
+
+# ---- 测试 / 覆盖率 ----
+coverage/
+.nyc_output/
+
+# ---- 编辑器 / IDE ----
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 环境变量 ----
+.env
+.env.*
+!.env.example
+
+# ---- 日志 / 临时文件 ----
+*.log
+tmp/
+.cache/

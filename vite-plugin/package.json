@@ -1,0 +1,36 @@
+{
+  "name": "@paofu/vite-plugin",
+  "version": "0.0.1",
+  "description": "paofu 的可选 Vite 插件：构建时处理 .html 模板，支持 paofurender() 与自动注册目录",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@paofu/core": "workspace:*",
+    "@paofu/shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.4.0",
+    "vite": "^5.0.0"
+  }
+}

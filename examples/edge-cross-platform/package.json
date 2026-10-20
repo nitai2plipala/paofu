@@ -1,0 +1,23 @@
+{
+  "name": "example-edge-cross-platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview:cf": "wrangler dev",
+    "deploy:cf": "wrangler deploy",
+    "preview:vercel": "vercel dev",
+    "deploy:vercel": "vercel deploy"
+  },
+  "dependencies": {
+    "@paofu/core": "workspace:*",
+    "@paofu/hono-adapter": "workspace:*",
+    "@paofu/vite-plugin": "workspace:*",
+    "hono": "^4.0.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

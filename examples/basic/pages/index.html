@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title><!-- @text title --></title>
+</head>
+<body>
+  <h1><!-- @text title --></h1>
+  <p>当前用户：<!-- @text user.name --></p>
+  <ul>
+    <!--
+    这是普通 HTML 注释，浏览器不会渲染，paofu 也不会处理
+    -->
+    <li>项目数量：<!-- @text user.count --></li>
+  </ul>
+
+  <!-- @if user.isVip -->
+  <p>会员标识：VIP 用户</p>
+  <!-- @else -->
+  <p>会员标识：普通用户</p>
+  <!-- @end -->
+
+  <h2>项目列表</h2>
+  <ul>
+    <!-- @for (item, i) in projects -->
+    <li><!-- @text i -->. <!-- @text item.name -->（<!-- @text item.stars --> 星）</li>
+    <!-- @end -->
+  </ul>
+</body>
+</html>

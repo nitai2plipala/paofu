@@ -1,0 +1,19 @@
+{
+  "name": "example-standalone-no-framework",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "start": "tsx server.ts",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@paofu/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@paofu/vite-plugin": "workspace:*",
+    "tsx": "^4.0.0",
+    "vite": "^5.0.0"
+  }
+}

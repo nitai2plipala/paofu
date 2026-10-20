@@ -1,0 +1,22 @@
+{
+  "name": "example-vite-function",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "build": "vite build",
+    "start": "tsx server.ts"
+  },
+  "dependencies": {
+    "@paofu/core": "workspace:*",
+    "@paofu/hono-adapter": "workspace:*",
+    "@paofu/vite-plugin": "workspace:*",
+    "hono": "^4.0.0",
+    "@hono/node-server": "^1.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.0.0",
+    "vite": "^5.0.0"
+  }
+}

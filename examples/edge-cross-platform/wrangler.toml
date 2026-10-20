@@ -1,0 +1,13 @@
+name = "paofu-edge-example"
+main = "./dist/server.js"
+compatibility_date = "2024-09-01"
+
+# 关键：不要开 nodejs_compat，验证 paofu 是纯 Web Standards
+compatibility_flags = []
+
+# 无需绑定任何 Node 内置模块
+# paofu 在构建时已把所有 .html 模板预编译为纯 JS 字符串拼接
+# 运行时 bundle 里：
+#   - 没有 node:fs
+#   - 没有 new Function / eval（unsafe-eval 默认禁止也能跑）
+#   - 没有 process.cwd()

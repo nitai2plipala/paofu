@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title><!-- @text title --></title>
+</head>
+<body>
+  <h1><!-- @text title --></h1>
+  <p>方案1：通过 paofurender("./pages/index.html") 加载模板</p>
+  <p>用户：<!-- @text user.name --></p>
+
+  <!-- @if user.isVip -->
+  <p>会员：是</p>
+  <!-- @else -->
+  <p>会员：否</p>
+  <!-- @end -->
+
+  <ul>
+    <!-- @for item in tags -->
+    <li><!-- @text item --></li>
+    <!-- @end -->
+  </ul>
+</body>
+</html>
