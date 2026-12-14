@@ -8,19 +8,13 @@
  * 只要不 import 本子入口，bundle 就完全扫不到 `node:fs`，
  * 不会因为静态分析到 Node 内置模块而构建失败。
  *
- * 使用方式：
- * ```ts
- * // 在应用启动时导入一次，自动注入 Node 文件加载器
- * import "@paofu2/core/node";
- *
- * import { paofurender } from "@paofu2/core";
- * const tpl = await paofurender("./pages/index.html");
- * ```
- *
- * 也可以显式调用：
+ * 使用方式（显式注入，导入本身不改变全局状态）：
  * ```ts
  * import { setNodeFileLoader } from "@paofu2/core/node";
+ * import { paofurender } from "@paofu2/core";
+ *
  * setNodeFileLoader();
+ * const tpl = await paofurender("./pages/index.html");
  * ```
  */
 
@@ -49,6 +43,3 @@ export const nodeFileLoader: FileLoader = async (path) => {
 export function setNodeFileLoader(): void {
   setFileLoader(nodeFileLoader);
 }
-
-// 副作用导入即注入，方便使用者 `import "@paofu2/core/node"` 一行搞定
-setNodeFileLoader();

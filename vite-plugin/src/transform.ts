@@ -22,9 +22,8 @@
  * 运行时没有 AST 遍历，只有原生 JS 控制流。
  */
 
-import { parse } from "@paofu2/core";
+import { parse, findDirectiveParser } from "@paofu2/core";
 import type { TemplateASTNode, DirectiveNode, IfBranch } from "@paofu2/shared";
-import { escapeHtml } from "@paofu2/core";
 
 /**
  * 极小运行时 helper 模块源码
@@ -49,7 +48,14 @@ function __paofu_escape(s) {
 }
 function __paofu_get(obj, key) {
   if (obj === null || obj === undefined) return undefined;
+  if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
   return obj[key];
+}
+function __paofu_bind(obj, key, value) {
+  if (obj === null || typeof obj !== "object") return;
+  var bag = obj["$bind"];
+  if (bag === null || typeof bag !== "object") { bag = {}; obj["$bind"] = bag; }
+  bag[key] = value;
 }
 function __paofu_truthy(v) {
   if (v === null || v === undefined) return false;
@@ -86,6 +92,8 @@ export function transformHtmlToModule(
   source: string,
   filePath: string,
 ): string {
+  // 每个模板从零开始编号，保证同一输入生成完全相同的代码
+  idCounter = 0;
   const ast = parse(source);
   const body = compileNodesToCode(ast.nodes, "data", 1);
 
@@ -197,20 +205,47 @@ function compileDirectiveToCode(
       const name = directive.attributes?.name;
       if (!name) return "";
       const nameLit = JSON.stringify(name);
+      const propsVar = `__paofu_props_${nextId()}`;
+      const propAssignments = Object.entries(directive.attributes ?? {})
+        .filter(
+          ([key]) =>
+            key !== "name" &&
+            key !== "__proto__" &&
+            key !== "constructor" &&
+            key !== "prototype",
+        )
+        .map(
+          ([key, value]) =>
+            `${pad(indent + 2)}${propsVar}[${JSON.stringify(key)}] = ${JSON.stringify(value)};`,
+        )
+        .join("\n");
       return `${pad(indent)}{
 ${pad(indent + 1)}var __reg = __paofu_get(${dataExpr}, "registry");
 ${pad(indent + 1)}if (__reg) {
 ${pad(indent + 2)}var __comp = __reg.get(${nameLit});
 ${pad(indent + 2)}if (__comp) {
-${pad(indent + 3)}__out += __comp.render({ data: ${dataExpr}, registry: __reg, parent: { data: ${dataExpr} } });
+${pad(indent + 2)}var ${propsVar} = Object.assign({}, ${dataExpr});
+${propAssignments}
+${pad(indent + 2)}__out += __comp.render({ data: ${propsVar}, registry: __reg, parent: { data: ${dataExpr} }, slots: __paofu_get(${dataExpr}, "slots") });
 ${pad(indent + 2)}}
 ${pad(indent + 1)}}
 ${pad(indent)}}`;
     }
 
-    default:
-      // end / else-if / else 在 fold 阶段已折叠，不应出现
-      return "";
+    case "bind": {
+      return Object.entries(directive.attributes ?? {})
+        .map(([key, expression]) => {
+          const value = compileExpressionToCode(expression, dataExpr);
+          return `${pad(indent)}__paofu_bind(${dataExpr}, ${JSON.stringify(key)}, ${value});`;
+        })
+        .join("\n");
+    }
+
+    default: {
+      // 自定义指令：构建期由 parser.compileCode 生成渲染语句
+      const parser = findDirectiveParser(directive.raw);
+      return parser?.compileCode?.(directive, dataExpr) ?? "";
+    }
   }
 }
 
@@ -353,7 +388,8 @@ ${pad(indent)}}`;
 }
 
 /**
- * 全局唯一 ID 计数器，保证一个 render 函数里多个 @for 块的临时变量不冲突
+ * 当前模板内的 ID 计数器：每次 transformHtmlToModule 调用前重置，
+ * 保证同一模板的构建产物稳定可复现。
  */
 let idCounter = 0;
 function nextId(): number {
@@ -432,10 +468,11 @@ function compileExpressionToCode(expression: string, dataExpr: string): string {
         j++;
       }
       if (depth !== 0) return "undefined";
-      const innerExpr = innerTokens
-        .map((tk) => (tk.type === "string-literal" ? JSON.stringify(tk.value) : tk.value))
-        .join("");
-      code = `__paofu_get(${code}, ${innerExpr})`;
+      // 方括号内部也是表达式：index / item.id / a[b[c]] 都要递归编译，
+      // 不能把源码 token 原样拼进生成代码（那样会引用不存在的变量）。
+      const innerCode = compileExpressionToCode(tokensToSource(innerTokens), dataExpr);
+      if (innerCode === "undefined") return "undefined";
+      code = `__paofu_get(${code}, ${innerCode})`;
       cursor = j + 1;
       continue;
     }
@@ -444,6 +481,22 @@ function compileExpressionToCode(expression: string, dataExpr: string): string {
   }
 
   return isFirst ? "undefined" : code;
+}
+
+/** 把 token 序列还原成表达式源码，供递归编译方括号内部使用 */
+function tokensToSource(tokens: Token[]): string {
+  return tokens
+    .map((tk) => {
+      switch (tk.type) {
+        case "string-literal":
+          return JSON.stringify(tk.value);
+        case "eof":
+          return "";
+        default:
+          return tk.value;
+      }
+    })
+    .join("");
 }
 
 /**
@@ -551,6 +604,3 @@ function tokenize(src: string): Token[] {
   tokens.push({ type: "eof", value: "" });
   return tokens;
 }
-
-// 避免 escapeHtml 未使用的 lint 警告：构建时实际只用于调试路径
-void escapeHtml;

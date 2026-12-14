@@ -8,8 +8,33 @@
  * 也允许使用者扩展自定义指令。
  */
 
-import type { DirectiveNode, DirectiveType } from "@paofu2/shared";
-import { DIRECTIVE_PREFIX } from "@paofu2/shared";
+import type {
+  CompiledTemplate,
+  DirectiveNode,
+  DirectiveType,
+} from "@paofu2/shared";
+import { BIND_DIRECTIVE, DIRECTIVE_PREFIX } from "@paofu2/shared";
+
+/**
+ * 注释内部只允许“指令 + 参数”，不允许把别的内容夹在指令名里。
+ * 例如 @textual / @endfoo 不是指令，必须原样输出。
+ */
+function hasArgument(body: string, keyword: string): boolean {
+  return (
+    body.length > keyword.length &&
+    body.startsWith(keyword) &&
+    /\s/.test(body[keyword.length]) &&
+    body.slice(keyword.length).trim().length > 0
+  );
+}
+
+function hasNameAttr(body: string, keyword: string): boolean {
+  if (!(body.startsWith(keyword) && /\s/.test(body[keyword.length] ?? ""))) {
+    return false;
+  }
+  const rest = body.slice(keyword.length).trim();
+  return /\bname\s*=\s*"/.test(rest);
+}
 
 /**
  * 指令解析器接口
@@ -18,12 +43,19 @@ import { DIRECTIVE_PREFIX } from "@paofu2/shared";
  * 输出是该指令的参数与具名属性。
  */
 export interface DirectiveParser {
-  /** 匹配的指令类型 */
+  /** 匹配的指令类型；自定义指令可使用任意字符串 */
   type: DirectiveType;
   /** 是否能处理某段注释内容 */
   match(raw: string): boolean;
   /** 解析注释内容，产出指令节点 */
   parse(raw: string, start: number, end: number): Omit<DirectiveNode, "type">;
+  /** 运行时渲染函数：让自定义指令真正产出 HTML */
+  compile?(directive: DirectiveNode): CompiledTemplate;
+  /**
+   * 构建期代码生成：Vite 预编译路径使用。
+   * 返回一段直接拼到 render 函数里的 JS 语句。
+   */
+  compileCode?(directive: DirectiveNode, dataExpr: string): string;
 }
 
 /**
@@ -42,11 +74,8 @@ const builtinParsers: DirectiveParser[] = [
     type: "end",
     match(raw) {
       const body = raw.trim();
-      // 接受 <!-- @end --> / <!-- @end if --> / <!-- @end for -->
-      return (
-        body === `${DIRECTIVE_PREFIX}end` ||
-        body.startsWith(`${DIRECTIVE_PREFIX}end `)
-      );
+      // 只接受 <!-- @end --> / <!-- @end if --> / <!-- @end for -->
+      return /^@end(?:\s+(?:if|for))?$/.test(body);
     },
     parse(raw, start, end) {
       return { raw, start, end };
@@ -55,26 +84,17 @@ const builtinParsers: DirectiveParser[] = [
   {
     type: "else-if",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}else-if`);
+      return hasArgument(raw.trim(), `${DIRECTIVE_PREFIX}else-if`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}else-if`.length).trim();
-      return {
-        raw,
-        expression: body || undefined,
-        start,
-        end,
-      };
+      return { raw, expression: body, start, end };
     },
   },
   {
     type: "else",
     match(raw) {
-      const body = raw.trim();
-      return (
-        body === `${DIRECTIVE_PREFIX}else` ||
-        body.startsWith(`${DIRECTIVE_PREFIX}else `)
-      );
+      return raw.trim() === `${DIRECTIVE_PREFIX}else`;
     },
     parse(raw, start, end) {
       return { raw, start, end };
@@ -83,29 +103,34 @@ const builtinParsers: DirectiveParser[] = [
   {
     type: "if",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}if`);
+      return hasArgument(raw.trim(), `${DIRECTIVE_PREFIX}if`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}if`.length).trim();
-      return { raw, expression: body || undefined, start, end };
+      return { raw, expression: body, start, end };
     },
   },
   {
     type: "for",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}for`);
+      const body = raw.trim();
+      return (
+        hasArgument(body, `${DIRECTIVE_PREFIX}for`) &&
+        parseForExpression(body.slice(`${DIRECTIVE_PREFIX}for`.length).trim()) !==
+          undefined
+      );
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}for`.length).trim();
       // body 形如 "item in list" 或 "(item, index) in list"
       const loop = parseForExpression(body);
-      return { raw, expression: body || undefined, loop, start, end };
+      return { raw, expression: body, loop, start, end };
     },
   },
   {
     type: "slot",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}slot`);
+      return hasNameAttr(raw.trim(), `${DIRECTIVE_PREFIX}slot`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}slot`.length).trim();
@@ -116,7 +141,7 @@ const builtinParsers: DirectiveParser[] = [
   {
     type: "component",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}component`);
+      return hasNameAttr(raw.trim(), `${DIRECTIVE_PREFIX}component`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}component`.length).trim();
@@ -127,23 +152,22 @@ const builtinParsers: DirectiveParser[] = [
   {
     type: "raw",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}raw`);
+      return hasArgument(raw.trim(), `${DIRECTIVE_PREFIX}raw`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}raw`.length).trim();
-      return { raw, expression: body || undefined, start, end };
+      return { raw, expression: body, start, end };
     },
   },
   {
     type: "bind",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}bind:`);
+      const body = raw.trim();
+      const rest = body.slice(BIND_DIRECTIVE.length).trim();
+      return body.startsWith(BIND_DIRECTIVE) && /^[a-zA-Z_][\w-]*\s*=\s*"/.test(rest);
     },
     parse(raw, start, end) {
-      const body = raw
-        .trim()
-        .slice(`${DIRECTIVE_PREFIX}bind:`.length)
-        .trim();
+      const body = raw.trim().slice(BIND_DIRECTIVE.length).trim();
       const attributes = parseAttrs(body);
       return { raw, attributes, start, end };
     },
@@ -151,11 +175,11 @@ const builtinParsers: DirectiveParser[] = [
   {
     type: "text",
     match(raw) {
-      return raw.trim().startsWith(`${DIRECTIVE_PREFIX}text`);
+      return hasArgument(raw.trim(), `${DIRECTIVE_PREFIX}text`);
     },
     parse(raw, start, end) {
       const body = raw.trim().slice(`${DIRECTIVE_PREFIX}text`.length).trim();
-      return { raw, expression: body || undefined, start, end };
+      return { raw, expression: body, start, end };
     },
   },
 ];
@@ -163,10 +187,21 @@ const builtinParsers: DirectiveParser[] = [
 const customParsers: DirectiveParser[] = [];
 
 /**
+ * 自定义指令注册表版本号。
+ * 每次注册 / 清空都会自增，编译缓存据此失效。
+ */
+let directiveRevision = 0;
+
+export function getDirectiveRevision(): number {
+  return directiveRevision;
+}
+
+/**
  * 注册自定义指令解析器
  */
 export function registerDirective(parser: DirectiveParser): void {
   customParsers.push(parser);
+  directiveRevision++;
 }
 
 /**
@@ -186,6 +221,7 @@ export function findDirectiveParser(raw: string): DirectiveParser | undefined {
  */
 export function clearCustomDirectives(): void {
   customParsers.length = 0;
+  directiveRevision++;
 }
 
 /**
@@ -204,8 +240,10 @@ export function parseForExpression(body: string): {
 } | undefined {
   if (!body) return undefined;
 
-  // 找到 " in " 关键字（前后留空白，避免误匹配变量名里有 in 的场景）
-  const inMatch = body.match(/\bin\b/);
+  // 从右往左找 " in "：左边部分必须整体是合法别名，
+  // 因此 `item in list in other` 会因为左侧 `item in list` 非法而拒绝解析。
+  const matches = Array.from(body.matchAll(/\bin\b/g));
+  const inMatch = matches[matches.length - 1];
   if (!inMatch || inMatch.index === undefined) return undefined;
 
   const leftRaw = body.slice(0, inMatch.index).trim();

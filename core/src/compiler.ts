@@ -30,6 +30,8 @@ import type {
 } from "@paofu2/shared";
 import { escapeHtml } from "./utils.js";
 import { compileExpression } from "./expression.js";
+import { findDirectiveParser, getDirectiveRevision } from "./directives.js";
+import { parse } from "./parser.js";
 
 /**
  * 把 AST 编译为渲染函数
@@ -44,6 +46,44 @@ export function compile(ast: TemplateAST): CompiledTemplate {
     }
     return out;
   };
+}
+
+/**
+ * render(source, data) 使用的编译缓存
+ *
+ * key 是模板源码，value 带自定义指令版本号：
+ * 注册 / 清空自定义指令后，旧条目自动失效。
+ */
+const COMPILE_CACHE_LIMIT = 500;
+const compileCache = new Map<
+  string,
+  { revision: number; template: CompiledTemplate }
+>();
+
+/** 编译模板源码；相同源码复用已编译渲染函数（LRU，最多 500 条） */
+export function compileSource(source: string): CompiledTemplate {
+  const revision = getDirectiveRevision();
+  const cached = compileCache.get(source);
+  if (cached && cached.revision === revision) {
+    // 刷新 LRU 顺序
+    compileCache.delete(source);
+    compileCache.set(source, cached);
+    return cached.template;
+  }
+
+  const template = compile(parse(source));
+  compileCache.set(source, { revision, template });
+
+  if (compileCache.size > COMPILE_CACHE_LIMIT) {
+    const oldest = compileCache.keys().next().value;
+    if (oldest !== undefined) compileCache.delete(oldest);
+  }
+  return template;
+}
+
+/** 清空 render(source) 的编译缓存 */
+export function clearCompileCache(): void {
+  compileCache.clear();
 }
 
 /**
@@ -96,10 +136,16 @@ function compileDirective(directive: DirectiveNode): NodeRenderer {
     case "slot":
       return compileSlot(directive.attributes?.name ?? "default");
 
-    default:
-      // end / else-if / else 在 fold 阶段已折叠进 if/for 块，
-      // 不应出现在编译产物里；遇到就忽略。
+    case "bind":
+      return compileBind(directive.attributes ?? {});
+
+    default: {
+      // 自定义指令：由注册时提供的 compile 函数产出渲染逻辑
+      const parser = findDirectiveParser(directive.raw);
+      if (parser?.compile) return parser.compile(directive);
+      // end / else-if / else 在 fold 阶段已折叠进 if/for 块，遇到就忽略
       return () => "";
+    }
   }
 }
 
@@ -236,15 +282,28 @@ function isTruthy(value: unknown): boolean {
 function compileComponent(attrs: Record<string, string>): NodeRenderer {
   const name = attrs.name;
   if (!name) return () => "";
+  const props = Object.entries(attrs).filter(
+    ([key]) =>
+      key !== "name" &&
+      key !== "__proto__" &&
+      key !== "constructor" &&
+      key !== "prototype",
+  );
+
   return (ctx) => {
     const registry = ctx.registry;
     if (!registry) return "";
     const component = registry.get(name);
     if (!component) return "";
+
+    const childData: Record<string, unknown> = { ...ctx.data };
+    for (const [key, value] of props) childData[key] = value;
+
     const childCtx: RenderContext = {
-      data: ctx.data,
+      data: childData,
       parent: ctx,
       registry,
+      slots: (ctx.data.slots as Record<string, string> | undefined) ?? ctx.slots,
     };
     return component.render(childCtx);
   };
@@ -261,5 +320,32 @@ function compileSlot(slotName: string): NodeRenderer {
     const slots = ctx.slots;
     if (!slots) return "";
     return slots[slotName] ?? "";
+  };
+}
+
+/**
+ * 编译扩展数据绑定指令
+ *
+ * <!-- @bind:href="url" --> 不修改 DOM 属性，而是把表达式结果写入
+ * ctx.data.$bind.href，供自定义指令 / 组件 / 后续模板表达式读取。
+ */
+function compileBind(attrs: Record<string, string>): NodeRenderer {
+  const entries = Object.entries(attrs).map(([key, expression]) => ({
+    key,
+    evaluator: compileExpression(expression),
+  }));
+  if (entries.length === 0) return () => "";
+
+  return (ctx) => {
+    let target = ctx.data.$bind;
+    if (!target || typeof target !== "object") {
+      target = {};
+      ctx.data.$bind = target;
+    }
+    const bind = target as Record<string, unknown>;
+    for (const entry of entries) {
+      bind[entry.key] = entry.evaluator(ctx);
+    }
+    return "";
   };
 }

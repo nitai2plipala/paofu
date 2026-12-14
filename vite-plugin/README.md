@@ -28,7 +28,8 @@ export default defineConfig({
 ```ts
 // server.ts
 import { paofurender } from "@paofu2/core";
-import "@paofu2/core/node"; // dev 读盘用；构建后为冗余，部署 Edge 时删除
+// dev 直跑时在 Node 启动入口显式调用 setNodeFileLoader()；
+// Edge 构建不需要文件加载器，模板由下面这行在构建期内联。
 
 const tpl = await paofurender("./pages/index.html");
 // dev  → 读磁盘

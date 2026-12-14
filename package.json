@@ -1,23 +1,23 @@
 {
   "name": "paofu",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "与 Hono 配合的后端渲染跨平台模块库，基于 HTML 注释指令的模板引擎",
   "type": "module",
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
-    "test": "pnpm -r run test",
+    "test": "pnpm build && pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm -r run lint",
     "clean": "pnpm -r run clean && rimraf node_modules"
   },
   "devDependencies": {
-    "rimraf": "^5.0.5",
-    "typescript": "^5.4.0"
+    "rimraf": "^6.1.5",
+    "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=20.19.0",
     "pnpm": ">=8.0.0"
   }
 }

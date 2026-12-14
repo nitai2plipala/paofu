@@ -19,5 +19,5 @@
  */
 
 export { honoRenderer } from "./renderer.js";
-export type { HonoRenderer } from "./renderer.js";
+export type { HonoRenderer, HonoRendererOptions } from "./renderer.js";
 export { htmlResponse } from "./middleware.js";

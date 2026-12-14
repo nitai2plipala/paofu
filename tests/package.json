@@ -7,16 +7,18 @@
     "test": "node --test --import tsx \"**/*.test.ts\"",
     "test:core": "node --test --import tsx \"core/**/*.test.ts\"",
     "test:vite-plugin": "node --test --import tsx \"vite-plugin/**/*.test.ts\"",
-    "test:e2e": "node --test --import tsx \"e2e/**/*.test.ts\""
+    "test:e2e": "node --test --import tsx \"e2e/**/*.test.ts\"",
+    "test:examples": "node --test --import tsx \"examples/**/*.test.ts\""
   },
   "dependencies": {
     "@paofu2/core": "workspace:*",
     "@paofu2/vite-plugin": "workspace:*",
     "@paofu2/hono-adapter": "workspace:*",
-    "@paofu2/shared": "workspace:*"
+    "@paofu2/shared": "workspace:*",
+    "hono": "^4.13.27"
   },
   "devDependencies": {
-    "tsx": "^4.0.0",
-    "typescript": "^5.4.0"
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
   }
 }

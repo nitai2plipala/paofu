@@ -11,17 +11,20 @@
  * 所有模板语法以 HTML 注释 `<!-- @xxx -->` 形式表达，
  * 不同前缀代表不同语义。
  */
-export type DirectiveType =
+export type BuiltinDirectiveType =
   | "text" // 文本插值 <!-- @text {expr} -->
   | "if" // 条件渲染 <!-- @if {expr} -->
   | "else" // 否则分支 <!-- @else -->
   | "else-if" // 否则条件 <!-- @else-if {expr} -->
   | "for" // 列表渲染 <!-- @for {item} in {list} -->
-  | "end" // 块闭合 <!-- @end --> 或 <!-- @end if --> 或 <!-- @end for -->
-  | "slot" // 插槽 <!-- @slot name="xxx" -->
+  | "end" // 块闭合：统一用 <!-- @end -->
+  | "slot" // 插槽占位 <!-- @slot name="xxx" -->
   | "component" // 组件引用 <!-- @component name="xxx" -->
   | "raw" // 原样输出不转义 <!-- @raw {expr} -->
-  | "bind"; // 属性绑定 <!-- @bind:attr="{expr}" -->
+  | "bind"; // 扩展数据绑定 <!-- @bind:key="{expr}" -->
+
+/** 内置指令 + 使用者通过 registerDirective 注册的自定义指令 */
+export type DirectiveType = BuiltinDirectiveType | (string & {});
 
 /**
  * 条件分支
@@ -86,12 +89,7 @@ export interface DirectiveNode {
  *
  * 模板被解析成一棵由文本片段、HTML 片段、指令节点混合组成的树。
  */
-export type TemplateASTNodeKind =
-  | "text"
-  | "html"
-  | "directive"
-  | "component"
-  | "slot";
+export type TemplateASTNodeKind = "text" | "html" | "directive";
 
 /**
  * 模板 AST 节点
@@ -151,6 +149,29 @@ export interface ComponentRegistry {
   has(name: string): boolean;
   /** 列出所有已注册组件名 */
   list(): string[];
+}
+
+/**
+ * 单个预编译模板（Vite 插件虚拟模块产出的对象）
+ *
+ * 边缘平台场景：模板在构建时预编译，运行时只有 render 字符串拼接。
+ */
+export interface TemplateSource {
+  /** 原始模板文本，便于调试 */
+  source?: string;
+  /** 用数据渲染模板 */
+  render(data?: Record<string, unknown>): string;
+}
+
+/**
+ * 模板集合（Vite 插件 `virtual:paofu/templates` 默认导出）
+ *
+ * Hono 适配层通过它按名渲染，不需要把预编译模板复制进注册表。
+ */
+export interface TemplateSet {
+  render(name: string, data?: Record<string, unknown>): string;
+  has?(name: string): boolean;
+  list?(): string[];
 }
 
 /**

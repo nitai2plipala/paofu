@@ -2,10 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 /**
- * 注意：本测试必须在没有任何 setFileLoader 注入的干净进程里跑，
- * 否则会被同进程其他用例污染（如 @paofu2/core/node 注入了 Node 加载器）。
- *
- * 因此用独立的子进程方式验证更可靠，这里先做基础行为断言。
+ * 加载器是模块级状态，这里先保留宽松断言以兼容其他用例的显式注入。
+ * 子入口不再有 import 副作用，是否注入完全由调用决定。
  */
 
 test("paofurender 在未配置加载器时抛出明确错误（Edge Runtime 安全行为）", async () => {
@@ -30,4 +28,24 @@ test("paofurender 在未配置加载器时抛出明确错误（Edge Runtime 安�
       `unexpected error message: ${msg}`,
     );
   }
+});
+
+test("@paofu2/core/node：仅 import 不改变加载器，显式调用才注入", async () => {
+  const core = await import("@paofu2/core");
+  const sentinel = async (path: string) => `sentinel:${path}`;
+  core.setFileLoader(sentinel);
+
+  // 单纯 import 子入口不应改掉当前加载器
+  const node = await import("@paofu2/core/node");
+  const tpl = await core.paofurender("a.html");
+  assert.equal(tpl.render({}), "sentinel:a.html");
+
+  // 显式调用后才换成 Node fs 加载器
+  node.setNodeFileLoader();
+  await assert.rejects(
+    () => core.paofurender("__definitely_missing__.html"),
+    /ENOENT/,
+  );
+
+  core.setFileLoader(sentinel);
 });

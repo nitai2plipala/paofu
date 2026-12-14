@@ -16,7 +16,7 @@
  */
 
 import type { MiddlewareHandler } from "hono";
-import type { ComponentRegistry } from "@paofu2/shared";
+import type { ComponentRegistry, TemplateSet } from "@paofu2/shared";
 import { createRenderer } from "@paofu2/core";
 import type { Renderer } from "@paofu2/core";
 
@@ -33,6 +33,16 @@ declare module "hono" {
       data?: Record<string, unknown>,
     ): Response;
   }
+}
+
+/**
+ * Hono 渲染器配置
+ *
+ * `templates` 用于边缘平台：模板已由 Vite 插件预编译成虚拟模块，
+ * 这里直接按名取用，不复制进核心注册表。
+ */
+export interface HonoRendererOptions {
+  templates?: TemplateSet;
 }
 
 /**
@@ -67,22 +77,32 @@ export interface HonoRenderer {
  * app.get("/", (c) => c.render("index", { title: "首页" }));
  * ```
  */
-export function honoRenderer(): HonoRenderer {
+export function honoRenderer(options: HonoRendererOptions = {}): HonoRenderer {
   const inner: Renderer = createRenderer();
+
+  // 两种场景共用同一个 c.render 接口：
+  //  1. 常规 Node：用 register() 把 HTML 注册进实例注册表
+  //  2. 边缘平台：把 Vite 预编译模板集合传进来，直接按名渲染
+  const renderNamed = (name: string, data: Record<string, unknown> = {}) => {
+    const templates = options.templates;
+    if (templates && (!templates.has || templates.has(name))) {
+      return templates.render(name, data);
+    }
+    return inner.renderTemplate(name, data);
+  };
 
   return {
     registry: inner.registry,
     register: (name, source) => inner.register(name, source),
     render: (source, data) => inner.render(source, data),
-    renderTemplate: (name, data) => inner.renderTemplate(name, data),
+    renderTemplate: renderNamed,
 
     middleware() {
       return async (c, next) => {
         // 用 Hono 官方推荐的 setRenderer 注入渲染能力
         // 这样 c.render("name", data) 直接返回 Response
         c.setRenderer((name: string, data: Record<string, unknown> = {}) => {
-          const html = inner.renderTemplate(name, data);
-          return c.html(html);
+          return c.html(renderNamed(name, data));
         });
         await next();
       };

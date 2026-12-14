@@ -10,8 +10,7 @@ import type {
   ComponentRegistry,
   RenderContext,
 } from "@paofu2/shared";
-import { compile } from "./compiler.js";
-import { parse } from "./parser.js";
+import { compileSource } from "./compiler.js";
 import { createRegistry, registerTemplate } from "./registry.js";
 
 /**
@@ -48,8 +47,7 @@ export function createRenderer(): Renderer {
       registerTemplate(registry, name, source);
     },
     render(source, data = {}) {
-      const ast = parse(source);
-      const template = compile(ast);
+      const template = compileSource(source);
       const ctx: RenderContext = { data, registry };
       return template(ctx);
     },

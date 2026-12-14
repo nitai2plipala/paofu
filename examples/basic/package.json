@@ -10,10 +10,10 @@
   "dependencies": {
     "@paofu2/core": "workspace:*",
     "@paofu2/hono-adapter": "workspace:*",
-    "hono": "^4.0.0",
-    "@hono/node-server": "^1.0.0"
+    "hono": "^4.13.27",
+    "@hono/node-server": "^2.1.12"
   },
   "devDependencies": {
-    "tsx": "^4.0.0"
+    "tsx": "^4.23.16"
   }
 }

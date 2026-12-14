@@ -1,6 +1,6 @@
 {
   "name": "@paofu2/shared",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "paofu 跨包共享类型与常量",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,7 @@
     "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
-    "rimraf": "^5.0.5",
-    "typescript": "^5.4.0"
+    "rimraf": "^6.1.5",
+    "typescript": "^6.0.3"
   }
 }

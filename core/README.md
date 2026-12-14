@@ -7,7 +7,7 @@
 - **合法 HTML 模板**：指令以注释书写（`<!-- @text title -->`），不破坏浏览器预览
 - **CSP 安全**：不使用 `new Function` / `eval`，表达式由手写解析器求值
 - **跨平台**：核心零 `node:` 依赖，Node 文件加载器隔离在 `@paofu2/core/node` 子入口
-- **指令集**：`@text` / `@raw` / `@if` / `@else-if` / `@else` / `@for` / `@component` / `@slot`
+- **指令集**：HTML 注释指令，覆盖文本、条件、循环、组件、插槽与扩展数据绑定，并支持自定义指令；完整清单见仓库 `docs/directives.md`
 - **自动转义**：`@text` 默认 HTML 转义防 XSS
 
 ## 安装
@@ -41,7 +41,9 @@ renderTemplate("greet", { name: "张三" });
 
 ```ts
 import { paofurender } from "@paofu2/core";
-import "@paofu2/core/node"; // 注入 Node 文件加载器（核心默认不读盘，Edge 安全）
+import { setNodeFileLoader } from "@paofu2/core/node";
+
+setNodeFileLoader(); // 显式注入；单纯 import 不会改变全局状态
 
 const tpl = await paofurender("./pages/index.html");
 tpl.render({ title: "首页" });

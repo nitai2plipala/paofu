@@ -11,8 +11,8 @@
  * 支持的子集（足以覆盖模板渲染 99% 场景）：
  *  - 标识符：title, user
  *  - 点访问：user.name, user.profile.age
- *  - 可选链：user?.name
  *  - 索引访问：items[0], map["key"]
+ *  - `?.` 语法按 `.` 处理（对象为空时同样返回 undefined），不提供额外语义
  *  - 字面量："str", 'str', 123, true, false, null
  *  - 简单成员链混合：users[0].name
  *
@@ -57,7 +57,6 @@ export function compileExpression(expression: string): Evaluator {
 
 type TokenType =
   | "ident"
-  | "number"
   | "string"
   | "dot"
   | "qmark-dot" // ?.
@@ -124,9 +123,22 @@ function tokenize(src: string): Token[] {
       const quote = ch;
       let j = i + 1;
       let val = "";
+      const escapes: Record<string, string> = {
+        n: "\n",
+        r: "\r",
+        t: "\t",
+        b: "\b",
+        f: "\f",
+        v: "\v",
+        "0": "\0",
+        "\\": "\\",
+        '"': '"',
+        "'": "'",
+      };
       while (j < src.length && src[j] !== quote) {
         if (src[j] === "\\" && j + 1 < src.length) {
-          val += src[j + 1];
+          const escaped = src[j + 1];
+          val += escapes[escaped] ?? escaped;
           j += 2;
         } else {
           val += src[j];
@@ -142,11 +154,16 @@ function tokenize(src: string): Token[] {
       continue;
     }
 
-    // 数字字面量
+    // 数字字面量：最多一个小数点；第二个点留给成员访问解析，最终会失败
     if (/[0-9]/.test(ch)) {
       let val = "";
       let j = i;
-      while (j < src.length && /[0-9.]/.test(src[j])) {
+      let dots = 0;
+      while (j < src.length && (/[0-9]/.test(src[j]) || src[j] === ".")) {
+        if (src[j] === ".") {
+          dots++;
+          if (dots > 1) break;
+        }
         val += src[j];
         j++;
       }
@@ -192,7 +209,7 @@ type ExprNode =
  *
  * Grammar:
  *   expression := primary ( memberAccess )*
- *   memberAccess := ( "." | "?." ) ident
+ *   memberAccess := ( "." | "?." ) ident   // ?. 与 . 等价
  *                | "[" expression "]"
  *   primary := ident | literal
  */
@@ -285,6 +302,13 @@ function parsePrimary(
 
 // ----------------------- Evaluator -----------------------
 
+/** 禁止通过模板表达式访问对象的原型链 / 构造器 */
+function isUnsafeKey(key: unknown): boolean {
+  return (
+    key === "__proto__" || key === "constructor" || key === "prototype"
+  );
+}
+
 function evaluate(node: ExprNode, data: Record<string, unknown>, ctx: RenderContext): unknown {
   switch (node.kind) {
     case "literal":
@@ -304,7 +328,10 @@ function evaluate(node: ExprNode, data: Record<string, unknown>, ctx: RenderCont
         return node.optional ? undefined : undefined;
       }
       const key = evaluate(node.property, data, ctx);
-      if (typeof key === "string" || typeof key === "number") {
+      if (
+        (typeof key === "string" || typeof key === "number") &&
+        !isUnsafeKey(key)
+      ) {
         return (obj as Record<string | number, unknown>)[key];
       }
       return undefined;

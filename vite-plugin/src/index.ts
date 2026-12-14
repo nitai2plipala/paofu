@@ -26,6 +26,7 @@
  */
 
 import type { Plugin } from "vite";
+import { registerDirective } from "@paofu2/core";
 import type { PaofuPluginOptions } from "./types.js";
 import { loadTemplateTransform } from "./loadTemplate.js";
 import { virtualModules } from "./virtualModule.js";
@@ -47,12 +48,17 @@ export default function paofuPlugin(
   const transformLoadTemplate = options.transformLoadTemplate ?? true;
   const plugins: Plugin[] = [];
 
+  // 自定义指令需要在构建期注册，transform 才能为它们生成渲染代码
+  for (const directive of options.directives ?? []) {
+    registerDirective(directive);
+  }
+
   // 始终启用虚拟模块：方案1 与方案2 都依赖虚拟模块解析
   plugins.push(virtualModules(options));
 
   // 方案1：识别并转换 paofurender() 调用
   if (transformLoadTemplate) {
-    plugins.push(loadTemplateTransform());
+    plugins.push(loadTemplateTransform(options.extension ?? ".html"));
   }
 
   return plugins;

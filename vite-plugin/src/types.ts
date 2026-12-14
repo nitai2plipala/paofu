@@ -2,6 +2,8 @@
  * paofu vite-plugin 类型定义
  */
 
+import type { DirectiveParser } from "@paofu2/core";
+
 /**
  * 插件配置
  */
@@ -37,4 +39,11 @@ export interface PaofuPluginOptions {
    *      pages/user/profile.html -> "user/profile"
    */
   resolveName?: (filePath: string, dir: string) => string;
+
+  /**
+   * 自定义指令解析器
+   *
+   * 构建期需要 `compileCode`，否则预编译产物无法渲染该指令。
+   */
+  directives?: DirectiveParser[];
 }

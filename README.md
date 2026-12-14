@@ -15,7 +15,7 @@ paofu 是一个高效简洁的模板引擎，路由到渲染对应的 HTML，中
 - **核心库不引用任何 `node:` 内置模块** — Node 专用功能（如文件读取）隔离在 `@paofu2/core/node` 子入口
 - **核心库不使用 `new Function` 或 `eval`** — CF Workers / Vercel Edge 默认禁止 `unsafe-eval`，用手写表达式解析器替代
 - **Vite 插件是构建时工具，不进入运行时 bundle** — `node:fs` / `process.cwd()` 只在构建时用
-- **运行时产物纯 Web Standards** — 构建后模板渲染函数 = 字符串拼接 + 一个 `escape` helper
+- **运行时产物纯 Web Standards** — 构建后模板渲染函数 = 字符串拼接 + 少量纯 JS helper，无 `node:`、无 `eval`
 
 ## 特性
 
@@ -26,36 +26,17 @@ paofu 是一个高效简洁的模板引擎，路由到渲染对应的 HTML，中
 
 ## 包结构
 
+四个独立发布的包，依赖方向 `shared → core → hono-adapter / vite-plugin`：
+
 ```
 paofu/
-├── core/                              # @paofu2/core 核心库（跨平台、不依赖 Vite）
-│   └── src/
-│       ├── index.ts                   # 主入口
-│       ├── parser.ts                  # HTML 注释 → AST
-│       ├── compiler.ts                # AST → 渲染函数
-│       ├── expression.ts              # 手写表达式解析器（不用 new Function）
-│       ├── loader.ts                  # paofurender / render / renderTemplate
-│       ├── node.ts                    # @paofu2/core/node 子入口（Node fs 加载器）
-│       ├── registry.ts                # 组件注册表
-│       ├── runtime.ts                 # createRenderer
-│       └── directives.ts              # 内置指令注册表
-├── vite-plugin/                       # @paofu2/vite-plugin 可选 Vite 插件（构建时）
-├── hono-adapter/                      # @paofu2/hono-adapter Hono 适配层
-├── shared/                            # @paofu2/shared 跨包共享类型与常量
-├── examples/
-│   ├── basic/                         # Node 最简示例
-│   ├── vite-function/                 # 方案1：paofurender()
-│   ├── vite-auto-register/           # 方案2：自动注册目录
-│   └── edge-cross-platform/          # 跨平台示例（CF Workers / Vercel Edge / Deno / Bun）
-├── docs/
-│   ├── getting-started.md
-│   ├── directives.md
-│   ├── api.md
-│   ├── vite-plugin.md
-│   └── cross-platform.md             # 跨平台规范与平台对照表
-├── tests/
-└── 开发指南.txt
+├── shared/        # @paofu2/shared         跨包类型与常量（内部包）
+├── core/          # @paofu2/core           渲染内核，见下方源码分层
+├── hono-adapter/  # @paofu2/hono-adapter   Hono 适配层
+└── vite-plugin/   # @paofu2/vite-plugin    构建期增强（不进运行时）
 ```
+
+`core/src/` 按职责分层：`parser`（注释 → AST）、`compiler`（AST → 渲染函数）、`expression`（手写表达式求值）、`directives`（指令注册）、`loader`（render / paofurender / renderTemplate）、`registry`、`runtime`、`node`（Node 文件加载器子入口）。可运行示例在 `examples/`，测试在 `tests/`。
 
 ## 快速上手
 
@@ -102,11 +83,13 @@ tpl.render({ title: "首页" });
 
 开启 vite-plugin 构建时，`paofurender()` 调用被转换为虚拟模块内联，运行时不读磁盘——**Cloudflare Workers / Vercel Edge 等无文件系统运行时走这条路径**。
 
-不开启 vite-plugin 直接跑 Node 时，需副作用导入 Node 加载器：
+不开启 vite-plugin 直接跑 Node 时，需显式注入 Node 加载器：
 
 ```ts
-import "@paofu2/core/node"; // 注入 Node fs 加载器，仅 Node 可用
+import { setNodeFileLoader } from "@paofu2/core/node";
 import { paofurender } from "@paofu2/core";
+
+setNodeFileLoader(); // 仅 Node 可用；单纯 import 不会改变全局状态
 const tpl = await paofurender("./pages/index.html");
 ```
 
@@ -126,13 +109,27 @@ import templates from "virtual:paofu/templates";
 templates.render("index", { title: "首页" });
 ```
 
+## 使用方案速查
+
+paofu 有 5 种使用路径，按"是否需要 Vite / 是否跨平台 / 模板如何组织"选择。A/B/C 是纯运行时（不依赖 Vite），D/E 是构建期增强（Edge 无文件系统时走这两条）：
+
+| 方案 | 入口 | 适用场景 |
+|---|---|---|
+| A 直接渲染 | `render(source, data)` | 一次性/简单渲染，任何环境 |
+| B 具名模板 | `register` + `renderTemplate` | 模板固定、高频复用 |
+| C Hono 适配 | `honoRenderer()` + `c.render()` | Web 服务、跨平台部署 |
+| D Vite 路径加载 | `paofurender("./x.html")` + 插件 | Edge、明确指定模板路径 |
+| E Vite 目录注册 | `virtual:paofu/templates` + 插件 | Edge、模板多且统一管理 |
+
+各方案可组合：如 B 的注册表供 C 使用，D/E 的预编译模板通过 `honoRenderer({ templates })` 接入 C。完整示例见上方"快速上手"与 `examples/`。
+
 ## 文档
 
-- [快速开始](./docs/getting-started.md)
 - [指令语法](./docs/directives.md)
 - [API 参考](./docs/api.md)
-- [Vite 插件使用说明](./docs/vite-plugin.md)
 - [跨平台规范](./docs/cross-platform.md) ⭐ 必读
+
+指令清单以 `docs/directives.md` 为唯一权威；各 npm 包另有精简 README。
 
 ## 开发
 
@@ -143,7 +140,7 @@ pnpm test               # 运行测试
 pnpm typecheck          # 类型检查
 ```
 
-要求 Node.js ≥ 18，pnpm ≥ 8。
+本地开发要求 Node.js ≥ 20.19、pnpm ≥ 8；发布包的运行时兼容范围仍为 Node.js ≥ 18。
 
 ## License
 

@@ -24,22 +24,37 @@
 
 import path from "node:path";
 import type { Plugin } from "vite";
-import {
-  LOAD_TEMPLATE_VIRTUAL_PREFIX,
-} from "@paofu2/shared";
+import { LOAD_TEMPLATE_VIRTUAL_PREFIX } from "@paofu2/shared";
 
-/**
- * paofurender 调用识别正则
- *
- * 匹配 `paofurender("..." 或 `paofurender('...' 形式。
- * 后跟 `.html` / `.HTML` 后缀的字符串字面量。
- *
- * 同时捕获可选的 `await` 前缀：
- * 构建时把 `await paofurender("./x.html")` 整体替换为虚拟模块 import 变量，
- * 避免转换后残留 `await <var>` 在 SSR 默认 target 下报 top-level await 错误。
- */
-const PAOFURENDER_RE =
-  /\bawait\s+paofurender\s*\(\s*(['"])([^'"]+\.(?:html|HTML))\1\s*\)|\bpaofurender\s*\(\s*(['"])([^'"]+\.(?:html|HTML))\3\s*\)/g;
+function normalizeExtension(extension: string): string {
+  return extension.startsWith(".") ? extension : `.${extension}`;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** 按配置的模板后缀构造识别正则 */
+function createPaofurenderRe(extension: string): RegExp {
+  const ext = escapeRegExp(normalizeExtension(extension));
+  return new RegExp(
+    `\\bawait\\s+paofurender\\s*\\(\\s*(['"])([^'"]+${ext})\\1\\s*\\)|` +
+      `\\bpaofurender\\s*\\(\\s*(['"])([^'"]+${ext})\\3\\s*\\)`,
+    "g",
+  );
+}
+
+/** 去掉模板后缀，得到虚拟模块安全名 */
+function toSafeName(filePath: string, extension: string): string {
+  const ext = normalizeExtension(extension).toLowerCase();
+  let name = filePath;
+  if (name.toLowerCase().endsWith(ext)) {
+    name = name.slice(0, -ext.length);
+  } else if (/\.html?$/i.test(name)) {
+    name = name.replace(/\.html?$/i, "");
+  }
+  return name.split(path.sep).join("/").replace(/\\/g, "/");
+}
 
 /**
  * 判断文件 id 是否应当被 transform 扫描
@@ -60,17 +75,18 @@ function shouldSkip(id: string): boolean {
 /**
  * 创建识别并转换 paofurender 调用的 vite 子插件
  */
-export function loadTemplateTransform(): Plugin {
+export function loadTemplateTransform(extension = ".html"): Plugin {
+  const re = createPaofurenderRe(extension);
   return {
     name: "paofu:load-template-transform",
     enforce: "pre",
     async transform(code, id) {
       if (shouldSkip(id)) return null;
-      if (!PAOFURENDER_RE.test(code)) return null;
-      // 重置 lastIndex（全局正则复用前必须 reset）
-      PAOFURENDER_RE.lastIndex = 0;
+      re.lastIndex = 0;
+      if (!re.test(code)) return null;
+      re.lastIndex = 0;
 
-      const matches = Array.from(code.matchAll(PAOFURENDER_RE));
+      const matches = Array.from(code.matchAll(re));
       if (matches.length === 0) return null;
 
       const importLines: string[] = [];
@@ -87,8 +103,8 @@ export function loadTemplateTransform(): Plugin {
           .normalize(rawPath)
           .split(path.sep)
           .join("/");
-        // 虚拟模块 id 不带 .html 后缀，避免被 vite:build-html 当 HTML 解析
-        const safeName = normalized.replace(/\.html?$/i, "").replace(/[\\/]+/g, "/");
+        // 虚拟模块 id 不带模板后缀，避免被 vite:build-html 当 HTML 解析
+        const safeName = toSafeName(normalized, extension);
         const virtualId = LOAD_TEMPLATE_VIRTUAL_PREFIX + safeName;
         const varName = `__paofu_tpl_${idx++}`;
         importLines.push(`import ${varName} from ${JSON.stringify(virtualId)};`);

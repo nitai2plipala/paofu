@@ -81,7 +81,7 @@ export function virtualModules(options: PaofuPluginOptions): Plugin {
           options.resolveName ?? defaultResolveName(extension);
 
         const entries = await scanTemplates(dir, extension, resolveName);
-        return generateTemplatesModule(entries);
+        return generateTemplatesModule(entries, extension);
       }
 
       return null;
@@ -144,10 +144,10 @@ function toSafeName(filePath: string, extension: string): string {
  */
 function generateTemplatesModule(
   entries: Array<{ name: string; source: string; filePath: string }>,
+  extension: string,
 ): string {
   // 注意：这里用 entries 的 filePath 转 safe-name，
-  // 不直接用 LOAD_TEMPLATE_VIRTUAL_PREFIX + filePath（会带 .html）
-  const extension = ".html"; // 与 scanTemplates 默认一致
+  // 不直接用 LOAD_TEMPLATE_VIRTUAL_PREFIX + filePath（会带模板后缀）
   const imports = entries
     .map((e, i) => {
       const safe = toSafeName(e.filePath, extension);

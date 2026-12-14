@@ -14,19 +14,11 @@
 export const DIRECTIVE_PREFIX = "@";
 
 /**
- * 组件标签前缀
+ * 扩展数据绑定指令前缀
  *
- * 以自定义标签形式引用组件时使用的前缀，
- * 例如 <pao-button> 会被运行时识别为组件引用。
+ * <!-- @bind:key="expr" --> 形式写入 data.$bind。
  */
-export const COMPONENT_TAG_PREFIX = "pao-";
-
-/**
- * 属性绑定指令前缀
- *
- * <!-- @bind:href="..." --> 形式绑定属性。
- */
-export const BIND_DIRECTIVE = "bind:";
+export const BIND_DIRECTIVE = "@bind:";
 
 /**
  * 虚拟模块 ID 前缀

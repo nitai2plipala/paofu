@@ -10,7 +10,14 @@
  */
 
 // 核心渲染 API
-export { render, renderTemplate, paofurender, register, setFileLoader } from "./loader.js";
+export {
+  render,
+  renderTemplate,
+  paofurender,
+  register,
+  setFileLoader,
+  getRegistry,
+} from "./loader.js";
 
 // 渲染器实例
 export { createRenderer } from "./runtime.js";
@@ -21,7 +28,7 @@ export { createRegistry, registerTemplate } from "./registry.js";
 
 // 解析与编译（高级用法）
 export { parse } from "./parser.js";
-export { compile } from "./compiler.js";
+export { compile, compileSource, clearCompileCache } from "./compiler.js";
 export { compileExpression } from "./expression.js";
 export type { Evaluator } from "./expression.js";
 

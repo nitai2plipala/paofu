@@ -1,6 +1,6 @@
 {
   "name": "@paofu2/hono-adapter",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "paofu 与 Hono 框架的适配层：路由到 HTML 模板渲染",
   "type": "module",
   "license": "MIT",
@@ -43,12 +43,12 @@
   },
   "peerDependencies": {
     "@paofu2/core": "workspace:^",
-    "hono": "^4.0.0"
+    "hono": "^4.13.27"
   },
   "devDependencies": {
     "@paofu2/core": "workspace:^",
-    "rimraf": "^5.0.5",
-    "typescript": "^5.4.0",
-    "hono": "^4.0.0"
+    "rimraf": "^6.1.5",
+    "typescript": "^6.0.3",
+    "hono": "^4.13.27"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@paofu2/core",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "paofu 核心库：基于 HTML 注释指令的跨平台后端渲染模板引擎",
   "type": "module",
   "license": "MIT",
@@ -46,8 +46,8 @@
     "@paofu2/shared": "workspace:^"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "rimraf": "^5.0.5",
-    "typescript": "^5.4.0"
+    "@types/node": "^20.19.0",
+    "rimraf": "^6.1.5",
+    "typescript": "^6.0.3"
   }
 }

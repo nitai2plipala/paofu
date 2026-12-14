@@ -28,10 +28,11 @@ import {
 } from "@paofu2/core";
 
 // dev 模式（tsx 直跑，不构建）下 paofurender 需要 Node 文件加载器：
-// 这行副作用导入把 node:fs/promises 实现注入 core。
-// 走 vite build 后，paofurender 调用会被插件替换成内联虚拟模块，
-// 运行时零读盘，这行变成无害冗余（Node 上可保留；部署 Edge 时请删除）。
-import "@paofu2/core/node";
+// 显式调用才会改变 core 的加载器，单纯 import 不会有全局副作用。
+// 走 vite build 后，paofurender 调用会被插件替换成内联虚拟模块，运行时零读盘。
+import { setNodeFileLoader } from "@paofu2/core/node";
+
+setNodeFileLoader();
 
 // ------------------------------------------------------------------
 // 用法2：全局注册表

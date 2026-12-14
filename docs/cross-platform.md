@@ -19,7 +19,7 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
    - 构建产物（虚拟模块源码）里零 Node 依赖
 
 4. **运行时产物纯 Web Standards**
-   - 构建时预编译后的模板渲染函数 = 几个字符串拼接 + 一个 `__paofu_escape` helper
+   - 构建时预编译后的模板渲染函数 = 字符串拼接 + 少量纯 JS helper（转义、取值、条件判定、循环、扩展数据绑定）
    - 不含 `node:` 模块、不含 `new Function`、不依赖 `@paofu2/core`
 
 ## 运行时能力矩阵
@@ -28,7 +28,7 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 |---|---|---|---|---|---|
 | `render(source, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `renderTemplate(name, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `paofurender(path)` 不开插件 | 需 `import "@paofu2/core/node"` | `setFileLoader(Deno.readTextFile)` | `setFileLoader(Bun.file().text())` | ❌（无 fs） | ❌（无 fs） |
+| `paofurender(path)` 不开插件 | 需 `setNodeFileLoader()` | `setFileLoader(Deno.readTextFile)` | `setFileLoader(Bun.file().text())` | ❌（无 fs） | ❌（无 fs） |
 | `paofurender(path)` 开 vite-plugin | ✅ 构建时内联 | ✅ | ✅ | ✅ | ✅ |
 | Hono `c.render(name, data)` | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -40,9 +40,10 @@ paofu 的目标与 Hono 完全一致：**核心只依赖 Web Standards**，通�
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 // Node 文件读取（仅 Node 可用）
-import "@paofu2/core/node";
+import { setNodeFileLoader } from "@paofu2/core/node";
 
 import { paofurender } from "@paofu2/core";
+setNodeFileLoader();
 const tpl = await paofurender("./pages/index.html");
 
 const app = new Hono();
@@ -65,7 +66,8 @@ import { honoRenderer } from "@paofu2/hono-adapter";
 import templates from "virtual:paofu/templates";
 
 const app = new Hono();
-app.use(honoRenderer().middleware());
+// 预编译模板直接作为 templates 源，不复制进运行时注册表
+app.use(honoRenderer({ templates }).middleware());
 app.get("/", (c) => c.render("index", { title: "首页" }));
 
 export default app; // CF Workers / Bun / Deno 都识别这个导出

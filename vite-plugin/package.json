@@ -1,20 +1,20 @@
 {
   "name": "@paofu2/vite-plugin",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "paofu 的可选 Vite 插件：构建时处理 .html 模板，支持 paofurender() 与自动注册目录",
   "type": "module",
   "license": "MIT",
   "keywords": ["vite", "vite-plugin", "html", "template", "paofu"],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./index.d.ts",
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "index.d.ts", "virtual-modules.d.ts"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nitai2plipala/paofu.git",
@@ -43,12 +43,12 @@
     "@paofu2/shared": "workspace:^"
   },
   "peerDependencies": {
-    "vite": "^5.0.0"
+    "vite": "^7.3.2"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "rimraf": "^5.0.5",
-    "typescript": "^5.4.0",
-    "vite": "^5.0.0"
+    "@types/node": "^20.19.0",
+    "rimraf": "^6.1.5",
+    "typescript": "^6.0.3",
+    "vite": "^7.3.2"
   }
 }
